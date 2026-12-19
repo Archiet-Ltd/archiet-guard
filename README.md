@@ -42,6 +42,28 @@ archiet-guard check --root .
 
 ---
 
+## Architecture & Zero-Exfiltration CI Gate
+
+`archiet-guard` executes **100% locally** inside your own CI runner (`0` outbound network calls, `0` telemetry — see [SECURITY.md](SECURITY.md)):
+
+```mermaid
+flowchart LR
+    S["Specs / Models<br/>(specs/*.md, requirements.csv, *.json)"] --> G["archiet-guard check"]
+    T["Python & Go Tests<br/>(VERIFIES = [...] / // REQ-...)"] --> G
+    G -->|100% 1:1 Covered| P["PASS + JSON Audit Artifact<br/>(--json)"]
+    G -->|Missing or Unknown ID| F["FAIL (Exit 1)<br/>Block PR Merge"]
+```
+
+### CI Audit Artifact (`--json`)
+
+```bash
+archiet-guard check --root . --json
+```
+
+Emits a deterministic JSON compliance record (`declared`, `covered`, `missing`, `unknown_in_tests`, `tests_by_req`, `status`) suitable for PR evidence packs and internal audit trails. See [CONTRIBUTING.md](CONTRIBUTING.md) and [examples/](examples/README.md).
+
+---
+
 ## Verified Proof Benchmarks (`2026-12-19`)
 
 From Archiet LTD's internal self-build verification baseline ([full report](benchmarks/VERIFIED-EVIDENCE-2026-12-19.md)):
