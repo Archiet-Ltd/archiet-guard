@@ -1,4 +1,4 @@
-"""Archiet Guard: open-core 'one test per business rule' and requirements-traceability gate for Python and Go."""
+"""Archiet Guard: open-core MBSE 'one test per business rule' and requirements-traceability gate."""
 import argparse
 import csv
 import json
@@ -7,22 +7,46 @@ import re
 import sys
 from pathlib import Path
 
-REQ_ID_RX = re.compile(r"\b([A-Z]{2,}(?:-[A-Z0-9]+)*-\d+[a-z]?)\b")
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    tomllib = None  # type: ignore[assignment]
+
+DEFAULT_REQ_RX = r"\b([A-Z]{2,}(?:-[A-Z0-9]+)*-\d+[a-z]?)\b"
 VERIFIES_RX = re.compile(r"VERIFIES\s*=\s*\[([^\]]*)\]", re.S)
 STRING_RX = re.compile(r"['\"]([^'\"]+)['\"]")
 PY_TEST_MARKER_RX = re.compile(r"@pytest\.mark\.traceability\(\s*['\"]([^'\"]+)['\"]\s*\)")
 
-IGNORE_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build"}
+IGNORE_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build", ".next"}
 
 
-def load_requirements(root: Path, spec_paths: list[str] | None = None) -> set[str]:
+def load_config(root: Path) -> dict:
+    """Load optional archiet-guard.toml or [tool.archiet-guard] from pyproject.toml."""
+    cfg: dict = {}
+    if tomllib is None:
+        return cfg
+    toml_path = root / "archiet-guard.toml"
+    py_path = root / "pyproject.toml"
+    if toml_path.is_file():
+        cfg = tomllib.loads(toml_path.read_text(encoding="utf-8", errors="replace"))
+    elif py_path.is_file():
+        data = tomllib.loads(py_path.read_text(encoding="utf-8", errors="replace"))
+        cfg = data.get("tool", {}).get("archiet-guard", {})
+    return cfg if isinstance(cfg, dict) else {}
+
+
+def _compile_rx(cfg: dict) -> re.Pattern[str]:
+    pat = cfg.get("requirement_pattern")
+    return re.compile(pat) if isinstance(pat, str) and pat else re.compile(DEFAULT_REQ_RX)
+
+
+def load_requirements(root: Path, spec_paths: list[str] | None = None, cfg: dict | None = None) -> set[str]:
     """Load declared requirement IDs from specs/*.md, requirements.csv, or model JSON."""
+    cfg = cfg or load_config(root)
+    req_rx = _compile_rx(cfg)
     reqs: set[str] = set()
-    candidates = [root / p for p in spec_paths] if spec_paths else [
-        root / "specs",
-        root / "requirements.csv",
-        root / "requirements.md",
-    ]
+    cfg_specs = cfg.get("specs") if isinstance(cfg.get("specs"), list) else None
+    candidates = [root / p for p in (spec_paths or cfg_specs or ["specs", "requirements.csv", "requirements.md"])]
     for target in candidates:
         if not target.exists():
             continue
@@ -35,12 +59,12 @@ def load_requirements(root: Path, spec_paths: list[str] | None = None) -> set[st
                     for row in csv.DictReader(f):
                         for key in ("id", "req_id", "requirement_id", "ID"):
                             val = (row.get(key) or "").strip()
-                            if val and REQ_ID_RX.fullmatch(val):
+                            if val and req_rx.fullmatch(val):
                                 reqs.add(val)
                                 break
                         else:
                             for val in row.values():
-                                if val and REQ_ID_RX.fullmatch(val.strip()):
+                                if val and req_rx.fullmatch(val.strip()):
                                     reqs.add(val.strip())
                                     break
             elif fpath.suffix == ".json":
@@ -57,53 +81,183 @@ def load_requirements(root: Path, spec_paths: list[str] | None = None) -> set[st
                                     reqs.add(item["id"].strip())
             else:
                 text = fpath.read_text(encoding="utf-8", errors="replace")
-                reqs.update(REQ_ID_RX.findall(text))
+                reqs.update(req_rx.findall(text))
     return reqs
 
 
-def scan_tests(root: Path) -> dict[str, set[str]]:
-    """Scan Python and Go test files for VERIFIES declarations, pytest markers, and REQ tags."""
+def scan_tests(root: Path, cfg: dict | None = None) -> dict[str, set[str]]:
+    """Scan Python, Go, and TypeScript/JavaScript test files for VERIFIES declarations and Req tags."""
+    cfg = cfg or load_config(root)
+    req_rx = _compile_rx(cfg)
+    ignore = IGNORE_DIRS | set(cfg.get("ignore_dirs", []))
     mapping: dict[str, set[str]] = {}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS]
+        dirnames[:] = [d for d in dirnames if d not in ignore]
         for name in filenames:
             is_py_test = name.startswith("test_") and name.endswith(".py")
             is_go_test = name.endswith("_test.go")
-            if not (is_py_test or is_go_test):
+            is_ts_test = any(name.endswith(s) for s in (".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", ".test.js", ".spec.js"))
+            if not (is_py_test or is_go_test or is_ts_test):
                 continue
             fpath = Path(dirpath) / name
             rel = fpath.relative_to(root).as_posix()
             text = fpath.read_text(encoding="utf-8", errors="replace")
             found: set[str] = set()
             for block in VERIFIES_RX.findall(text):
-                found.update(s.strip() for s in STRING_RX.findall(block) if REQ_ID_RX.fullmatch(s.strip()))
-            found.update(s.strip() for s in PY_TEST_MARKER_RX.findall(text) if REQ_ID_RX.fullmatch(s.strip()))
-            if is_go_test or not found:
+                found.update(s.strip() for s in STRING_RX.findall(block) if req_rx.fullmatch(s.strip()))
+            found.update(s.strip() for s in PY_TEST_MARKER_RX.findall(text) if req_rx.fullmatch(s.strip()))
+            if is_go_test or is_ts_test or not found:
                 for line in text.splitlines():
-                    if "//" in line or "REQ-" in line or "VERIFIES" in line:
-                        found.update(REQ_ID_RX.findall(line))
+                    if "//" in line or "REQ-" in line or "Req:" in line or "VERIFIES" in line:
+                        found.update(req_rx.findall(line))
             for rid in found:
                 mapping.setdefault(rid, set()).add(rel)
     return mapping
 
 
-def evaluate_gate(root: Path, spec_paths: list[str] | None = None) -> tuple[int, dict]:
-    """Fail-closed check: every declared requirement must have >=1 linked test, and no test may cite an unknown ID."""
-    declared = load_requirements(root, spec_paths)
-    tested = scan_tests(root)
-    missing = sorted(declared - set(tested))
+def load_waivers(root: Path, waivers_path: str | None = None) -> set[str]:
+    """Load non-expired requirement waivers from archiet-guard-waivers.json (if present)."""
+    import datetime as dt
+
+    path = root / (waivers_path or "archiet-guard-waivers.json")
+    if not path.is_file():
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        return set()
+    today = dt.date.today().isoformat()
+    waived: set[str] = set()
+    items = data.get("waivers", data) if isinstance(data, dict) else data
+    if isinstance(items, list):
+        for w in items:
+            if not isinstance(w, dict):
+                continue
+            rid = (w.get("id") or "").strip()
+            exp = (w.get("expires") or "").strip()
+            if rid and w.get("approved_by") and (not exp or exp >= today):
+                waived.add(rid)
+    return waived
+
+
+def evaluate_gate(root: Path, spec_paths: list[str] | None = None, waivers_path: str | None = None) -> tuple[int, dict]:
+    """Fail-closed check: every declared requirement must have >=1 linked test (or valid waiver), and no unknown IDs."""
+    cfg = load_config(root)
+    declared = load_requirements(root, spec_paths, cfg)
+    tested = scan_tests(root, cfg)
+    waived = load_waivers(root, waivers_path)
+    missing = sorted((declared - set(tested)) - waived)
     unknown = sorted(set(tested) - declared) if declared else []
     covered = sorted(declared & set(tested))
+    waived_active = sorted(declared & waived)
     ok = bool(declared) and not missing and not unknown
     report = {
         "declared": len(declared),
         "covered": len(covered),
+        "waived": waived_active,
         "missing": missing,
         "unknown_in_tests": unknown,
         "tests_by_req": {k: sorted(v) for k, v in sorted(tested.items())},
         "status": "PASS" if ok else "FAIL",
     }
     return (0 if ok else 1), report
+
+
+def validate_model(model_path: Path) -> tuple[int, dict]:
+    """Validate an Archiet Guard JSON model for schema completeness, duplicate IDs, and refusal_precedence."""
+    data = json.loads(model_path.read_text(encoding="utf-8", errors="replace"))
+    errors: list[str] = []
+    warnings: list[str] = []
+    rules = data.get("acceptance_criteria", [])
+    if not isinstance(rules, list) or not rules:
+        errors.append("Model must define a non-empty acceptance_criteria list")
+        rules = []
+    seen: set[str] = set()
+    by_entity_kind: dict[str, set[str]] = {}
+    for idx, r in enumerate(rules):
+        if not isinstance(r, dict):
+            errors.append(f"Rule at index {idx} is not an object")
+            continue
+        rid = r.get("id")
+        if not rid or not isinstance(rid, str):
+            errors.append(f"Rule at index {idx} missing string 'id'")
+        elif rid in seen:
+            errors.append(f"Duplicate rule id: {rid}")
+        else:
+            seen.add(rid)
+        if not r.get("at") and not r.get("kind"):
+            errors.append(f"Rule {rid or idx} missing 'at' entry point or 'kind'")
+        if r.get("at") and "when" not in r and "condition" not in r and "rule" not in r:
+            warnings.append(f"Rule {rid or idx} has no structured 'when' predicate")
+        ent = r.get("entity")
+        kind = r.get("kind")
+        if isinstance(ent, str) and isinstance(kind, str):
+            by_entity_kind.setdefault(ent, set()).add(kind)
+    if not data.get("refusal_precedence"):
+        overlaps = [e for e, kinds in by_entity_kind.items() if len(kinds) > 1]
+        if overlaps:
+            errors.append(f"Missing refusal_precedence for entities with multiple rule kinds: {', '.join(sorted(overlaps))}")
+        else:
+            warnings.append("No refusal_precedence declared")
+    ok = not errors
+    return (0 if ok else 1), {
+        "model": model_path.as_posix(),
+        "rules": len(rules),
+        "has_refusal_precedence": bool(data.get("refusal_precedence")),
+        "errors": errors,
+        "warnings": warnings,
+        "status": "PASS" if ok else "FAIL",
+    }
+
+
+def format_markdown_matrix(report: dict) -> str:
+    """Render a Requirements Traceability Matrix (RTM) in Markdown."""
+    lines = [
+        "# Archiet Guard — Requirements Traceability Matrix",
+        "",
+        f"- **Status:** `{report['status']}` (`{report['covered']}/{report['declared']}` covered, `{len(report['waived'])}` waived, `{len(report['missing'])}` missing)",
+        "",
+        "| Requirement ID | Status | Linked Verification Tests |",
+        "| :--- | :--- | :--- |",
+    ]
+    all_reqs = sorted(set(report["tests_by_req"]) | set(report["missing"]) | set(report["waived"]))
+    for rid in all_reqs:
+        if rid in report["missing"]:
+            st, files = "MISSING TEST", "—"
+        elif rid in report["waived"]:
+            st, files = "WAIVED", ", ".join(report["tests_by_req"].get(rid, [])) or "waived"
+        elif rid in report["unknown_in_tests"]:
+            st, files = "UNKNOWN IN SPEC", ", ".join(report["tests_by_req"].get(rid, []))
+        else:
+            st, files = "COVERED", ", ".join(report["tests_by_req"].get(rid, []))
+        lines.append(f"| `{rid}` | **{st}** | {files} |")
+    return "\n".join(lines) + "\n"
+
+
+def format_sarif(report: dict) -> dict:
+    """Render check failures as SARIF 2.1.0 for GitHub Code Scanning."""
+    results = []
+    for rid in report["missing"]:
+        results.append({
+            "ruleId": "AG-001",
+            "level": "error",
+            "message": {"text": f"Requirement {rid} has no linked verification test (VERIFIES / Req tag)."},
+        })
+    for rid in report["unknown_in_tests"]:
+        files = ", ".join(report["tests_by_req"].get(rid, []))
+        results.append({
+            "ruleId": "AG-002",
+            "level": "error",
+            "message": {"text": f"Test(s) ({files}) cite unknown requirement ID {rid}."},
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "Archiet Guard", "informationUri": "https://ifiok.archiet.ai/guard"}},
+            "results": results,
+        }],
+    }
 
 
 def cmd_init(root: Path) -> int:
@@ -139,25 +293,46 @@ def cmd_init(root: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="archiet-guard",
-        description="Archiet Guard: one test per business rule & requirements traceability gate.",
+        description="Archiet Guard: MBSE one-test-per-business-rule & requirements traceability gate.",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("check", "trace"):
-        p = sub.add_parser(name, help="Verify 1:1 business-rule to test traceability.")
+    for name in ("check", "trace", "matrix"):
+        p = sub.add_parser(name, help="Verify 1:1 business-rule to test traceability or emit RTM.")
         p.add_argument("--root", default=".", help="Repository root (default: .)")
         p.add_argument("--spec", action="append", help="Spec file or directory (repeatable)")
-        p.add_argument("--json", action="store_true", help="Emit JSON report")
+        p.add_argument("--waivers", default=None, help="Waivers JSON file (default: archiet-guard-waivers.json)")
+        p.add_argument("--format", choices=("text", "json", "markdown", "sarif"), default="text", help="Output format")
+        p.add_argument("--json", action="store_true", help="Alias for --format json")
+    p_val = sub.add_parser("validate", help="Validate an Archiet Guard JSON model for schema & refusal_precedence.")
+    p_val.add_argument("model", help="Path to model JSON file")
+    p_val.add_argument("--json", action="store_true", help="Emit JSON output")
     p_init = sub.add_parser("init", help="Create sample specs/business_rules.md and tests/test_req_auth_001.py.")
     p_init.add_argument("--root", default=".", help="Repository root (default: .)")
 
     args = parser.parse_args(argv)
-    root = Path(args.root).resolve()
     if args.cmd == "init":
-        return cmd_init(root)
+        return cmd_init(Path(args.root).resolve())
+    if args.cmd == "validate":
+        rc, res = validate_model(Path(args.model).resolve())
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"ARCHIET-GUARD VALIDATE: {res['model']} ({res['rules']} rules) -> {res['status']}")
+            for e in res["errors"]:
+                print("ERROR:", e)
+            for w in res["warnings"]:
+                print("WARN:", w)
+        return rc
 
-    rc, report = evaluate_gate(root, args.spec)
-    if args.json:
+    root = Path(args.root).resolve()
+    rc, report = evaluate_gate(root, args.spec, args.waivers)
+    fmt = "json" if args.json else ("markdown" if args.cmd == "matrix" and args.format == "text" else args.format)
+    if fmt == "json":
         print(json.dumps(report, indent=2))
+    elif fmt == "markdown":
+        print(format_markdown_matrix(report), end="")
+    elif fmt == "sarif":
+        print(json.dumps(format_sarif(report), indent=2))
     else:
         print(f"ARCHIET-GUARD: {report['covered']}/{report['declared']} requirements covered -> {report['status']}")
         if report["declared"] == 0:

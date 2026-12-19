@@ -1,0 +1,9 @@
+repos:
+  - repo: https://github.com/Archiet-Ltd/archiet-guard
+    rev: v0.1.0
+    hooks:
+      - id: archiet-guard
+        name: Archiet Guard (1:1 Business Rule Gate)
+        entry: archiet-guard check --root .
+        language: python
+        pass_filenames: false
