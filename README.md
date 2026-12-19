@@ -1,26 +1,31 @@
-# Archiet Guard — Model-Based Systems Engineering (MBSE) Gate for AI Code
+# Archiet Guard
+
+**Every rule in your model becomes a guard, a test and a gate. Switch a guard off and its test fails.**
 
 [![CI](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Targets](#targets) · [Examples](#examples) · [Limits](#limits) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
 ![Archiet Guard Demo](demos/archiet-guard-demo.gif)
 
-**Anthropic Rattle proves program code; [Archiet Guard](https://ifiok.archiet.ai/guard) (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) proves business rules.** Going beyond prompt-based spec-driven development, `archiet-guard` brings **Model-Based Systems Engineering (MBSE)** to AI-built software—enforcing a strict 1-to-1 link (`VERIFIES`) between every business requirement and its verification tests across **Python**, **Go**, and **TypeScript/Jest** repositories so pull requests cannot merge if a rule is untested or silently omitted.
+Anthropic's Rattle proves program code (`requires`/`ensures` contracts). **Archiet Guard** (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) proves **business rules** — bringing Model-Based Systems Engineering (MBSE) to AI-built software so no rule is missed or silently weakened.
+
+In the full platform, each rule in your model becomes:
+- **a guard** placed at the entry point where it can be decided, in every layer that can see what it needs;
+- **one generated test** whose input just breaks the rule, next to one that just passes, found by a solver;
+- **an entry in a gate** that blocks a release unless every rule has a located guard, exactly one passing test, and the code was generated from the current model.
+
+In this public Apache-2.0 repository, the **`archiet-guard` CLI** gives you the **local 1-to-1 requirement-to-test CI gate** for Python, Go, and TypeScript repositories right now, alongside our domain models, EARS sentence grammar, and run screenshots.
+
+- **Rules as sentences.** Every rule can be written and read as one controlled sentence (`docs/ears-grammar.md`), and the sentences give the model back byte for byte.
+- **Proved before generation.** Every rule is checked first: none that can never fire, no contradictions, no overlapping rules without declared `refusal_precedence`.
+- **Each layer enforces what it can see.** A database cannot see who is acting; a gateway sees the caller, the tool and the call's data; a public chain cannot hide data. What a layer cannot enforce is declared, with the reason.
+- **Business and non-business systems.** Orders and invoices; procurement; insurance claims; data quality; network handshakes, signed releases and schema migrations; an AI agent driving a browser.
 
 ---
 
-## Rattle vs. Archiet Guard
-
-| Dimension | Anthropic Rattle (Apache 2.0) | Archiet Guard (`archiet-guard`) |
-| :--- | :--- | :--- |
-| **Primary Question** | Does this function satisfy code-level formal contracts (`requires` / `ensures`)? | Does this repository enforce **every stated business rule** end-to-end? |
-| **Unit of Proof** | Program functions & compiler proofs (AnTT) | **One test per business rule** (`VERIFIES`) + CI release gate |
-| **Languages** | Experimental Rattle language | **Python & Go** CI gate (open-core); **6 targets** via [Ifiok](https://ifiok.archiet.ai/guard) |
-| **Traceability** | Code proof obligations | Spec-to-code-to-test matrix + deterministic CI JSON audit artifact |
-
----
-
-## 30-Second Quickstart
+## Quick start
 
 ```bash
 pip install git+https://github.com/Archiet-Ltd/archiet-guard.git
@@ -28,105 +33,90 @@ archiet-guard init
 archiet-guard check --root .
 ```
 
-### Example: Enforcing One Test Per Business Rule in Python & Go
-
-1. Declare rules in `specs/business_rules.md`:
-   ```markdown
-   ## REQ-AUTH-001: Minimum Password Length
-   Passwords MUST be at least 12 characters long.
-   ```
-2. Link the dedicated test (`tests/test_req_auth_001.py` or `pkg/auth_test.go` with `// REQ-AUTH-001`):
-   ```python
-   VERIFIES = ["REQ-AUTH-001"]
-   ```
-3. Gate every PR in GitHub Actions (`.github/workflows/archiet-guard.yml`):
-   ```yaml
-   - run: archiet-guard check --root .
-   ```
-   If any rule in `specs/`, `requirements.csv`, or model JSON has no matching test—or a test cites an unknown ID—`archiet-guard check` exits `1` and blocks merge.
-
----
-
-## Screenshots (Real Runs at 1440 px)
-
-| Run Overview | Gate & Requirement Matrix |
-| :---: | :---: |
-| ![Run Overview](screenshots/overview.png) | ![Gate Matrix](screenshots/gate.png) |
-| *Rule-by-rule check summary (`examples/business-base.json`)* | *Each rule located on its exact enforcement line and paired with its test* |
-
-| Verification Proof | Blocked Release (Gap Caught) |
-| :---: | :---: |
-| ![Verification Proof](screenshots/switchoff.png) | ![Blocked Release](screenshots/blocked.png) |
-| *Each rule verified independently against its own test* | *Release blocked automatically when a rule has an open gap* |
-
-| Rules as Controlled Sentences | CLI Output |
-| :---: | :---: |
-| ![Sentences](screenshots/sentences.png) | ![CLI Output](screenshots/cli.png) |
-| *EARS controlled-sentence view (`docs/ears-grammar.md`)* | *Command-line gate summary* |
-
-| Assurance Case | AI Browser Agent Side Panel & Refusal |
-| :---: | :---: |
-| ![Assurance Case](screenshots/case.png) | ![Side Panel](screenshots/panel.png) ![Page Refusal](screenshots/page.png) |
-| *Step-by-step assurance case linking goals to evidence and gaps* | *Every browser action checked before reaching the page; forbidden field refused* |
-
----
-
-## Architecture & Zero-Exfiltration CI Gate
-
-`archiet-guard` executes **100% locally** inside your own CI runner (`0` outbound network calls, `0` telemetry — see [SECURITY.md](SECURITY.md)):
-
-```mermaid
-flowchart LR
-    S["Specs / Models<br/>(specs/*.md, requirements.csv, *.json)"] --> G["archiet-guard check"]
-    T["Python & Go Tests<br/>(VERIFIES = [...] / // REQ-...)"] --> G
-    G -->|100% 1:1 Covered| P["PASS + JSON Audit Artifact<br/>(--json)"]
-    G -->|Missing or Unknown ID| F["FAIL (Exit 1)<br/>Block PR Merge"]
-```
-
-### CI Audit Artifact (`--json`)
+Or run against the included polyglot example (Python, Go, and TypeScript/Jest):
 
 ```bash
-archiet-guard check --root . --json
+archiet-guard check --root examples/quickstart-polyglot
+archiet-guard matrix --root examples/quickstart-polyglot
+archiet-guard validate examples/business-with-precedence.json
 ```
 
-Emits a deterministic JSON compliance record (`declared`, `covered`, `missing`, `unknown_in_tests`, `tests_by_req`, `status`) suitable for PR evidence packs and internal audit trails. See [CONTRIBUTING.md](CONTRIBUTING.md) and [examples/](examples/README.md).
+Requirements: Python 3.9+ (zero external runtime dependencies, zero outbound telemetry). See `.github/workflows/archiet-guard.yml` and `.pre-commit-config.yaml` for CI and pre-commit setup.
 
 ---
 
-## Multi-Layer Enforcement Targets (Hosted Platform)
+## Screenshots
 
-While the open-core `archiet-guard` CLI gates Python and Go pull requests in your own CI runner, the full **Ifiok / Archiet Guard** platform compiles declarative MBSE models across six enforcement layers—declaring explicitly what each layer can and cannot enforce:
+Every image is a capture of a real run at 1440 px; nothing is mocked.
 
-| Target Layer | Enforces | Cannot Enforce (Declared with Reason) |
+| Run overview | Gate |
+| :---: | :---: |
+| ![Overview](screenshots/overview.png) | ![Gate](screenshots/gate.png) |
+| *`examples/business-base.json`: 40 rules, 40 proved, 0 gaps, switch-off 40/40, PASS* | *Each rule with the line its guard is on and its one test* |
+
+| Switch-off proof | A blocked release |
+| :---: | :---: |
+| ![Switch-off](screenshots/switchoff.png) | ![Blocked](screenshots/blocked.png) |
+| *Each guard removed in turn; only its own test failed, 40 of 40* | *`examples/browser-model.json`: 1 gap, so the gate says BLOCKED (see Limits)* |
+
+| Rules as sentences | The run in the terminal |
+| :---: | :---: |
+| ![Sentences](screenshots/sentences.png) | ![CLI](screenshots/cli.png) |
+| *Controlled-sentence representation (`docs/ears-grammar.md`)* | *Command-line output as printed* |
+
+| Assurance case | Browser side panel & refusal |
+| :---: | :---: |
+| ![Case](screenshots/case.png) | ![Panel](screenshots/panel.png) ![Page](screenshots/page.png) |
+| *Every rule goal with its evidence, and the gaps* | *Every browser action checked before it reaches the page; forbidden field refused* |
+
+---
+
+## How it works
+
+1. **Model.** Records and fields, lifecycles, steps and the role that performs each, and rules. Every rule has one general form, `{id, at, when}`: at an entry point, refuse when a condition holds (`docs/rule-form.md`).
+2. **Sentences.** Each rule shape has one sentence pattern (`docs/ears-grammar.md` and `docs/ears-examples/`).
+3. **Traceability & CI gate (`archiet-guard`).** Every declared requirement ID must map 1-to-1 (`VERIFIES = [...]`, `@pytest.mark.traceability`, or `// REQ-...`) to a verification test in Python, Go, or TypeScript/Jest. `archiet-guard check` exits `1` on any missing test or unknown ID, and `--format sarif` / `matrix` emit audit artifacts locally.
+4. **Multi-target generation & switch-off ([Ifiok](https://ifiok.archiet.ai/guard)).** In the hosted platform, the solver proves rules before generation, places guards across every layer that can observe the rule, generates boundary tests, and switches each guard off in turn to prove its own test fails.
+
+---
+
+## Targets
+
+| Target | Enforces | Cannot enforce (declared, with reason) |
 | :--- | :--- | :--- |
-| **Backend (Python / Go)** | All rules, state transitions, roles, totals, and audit logs | — |
-| **Database (SQL triggers)** | Record, link, and field-comparison rules | Actor identity, read-hiding rules |
-| **AI-Agent Gateway / OPA** | Role rules and call-payload rules before execution | Cross-record history, running totals, linked records |
-| **Import Pipeline** | Create-time rules and daily totals | Status transitions, workflow steps, reads |
-| **Smart Contract (Solidity)** | Lifecycles, roles, history, deadlines, watchdog views | Read hiding (public ledger visibility) |
-| **Browser Page Executor** | Classifies page elements against the model before any action | — |
+| **Backend (Python / Go)** | everything, with a history log | nothing |
+| **Database (SQL triggers)** | record and link rules, field comparisons | who is acting, reads |
+| **AI-agent gateway (`gateway`, `gateway-opa`)** | role rules; rules decided by the call's own data | history, totals, linked records |
+| **Import pipeline** | create-time rules, including daily totals | status changes, steps, reads |
+| **Smart contract (Solidity)** | lifecycles, roles, history, deadlines, watchdog views | reads and hiding (public chain) |
+| **Page executor (browser)** | classifies page elements from the model before any action | — |
 
 ---
 
-## Controlled EARS Sentences (`docs/ears-grammar.md`)
+## Examples
 
-Every rule in `examples/` maps cleanly to plain-English EARS sentences ([full grammar](docs/ears-grammar.md) and [domain examples](docs/ears-examples/)):
-* `examples/business-with-precedence.json` ↔ `docs/ears-examples/order-to-cash.ears.txt`
-* `examples/claims-model.json` ↔ `docs/ears-examples/claims.ears.txt`
-* `examples/dq-model.json` ↔ `docs/ears-examples/dq.ears.txt`
+| Model | What it is |
+| :--- | :--- |
+| `examples/quickstart-polyglot/` | runnable Python + Go + TypeScript/Jest repo (`archiet-guard check` passes 3/3) |
+| `examples/business-base.json` | orders, invoices, payments, returns: lifecycles, steps, roles (40 rules) |
+| `examples/business-with-precedence.json` | business model with explicit `refusal_precedence` |
+| `examples/procurement-model.json` | procurement approvals, budgets, vendor rules (56 rules) |
+| `examples/platform-model.json` | network handshake, signed container releases, schema migrations, secrets, watchdog (64 rules) |
+| `examples/browser-model.json` | AI agent driving a browser: sessions, tabs, page actions, approved domains, purchases (74 rules) |
+| `examples/claims-model.json`, `examples/dq-model.json` | insurance claims (26 rules); data quality (29 rules) |
+| `examples/device-model.json` | regulated hardware / systems model with ports, interfaces, allocations (19 rules) |
+
+All example models are test models, not confirmed by any person.
 
 ---
 
-## Known Limits & Trust Boundaries
+## Limits
 
-* **Traceability vs. Execution:** The open-core `archiet-guard check` CLI verifies 1-to-1 requirement-to-test mapping (`VERIFIES`) and CI gating; run your language test suite (`unittest` / `pytest` / `go test`) alongside it in CI to verify runtime test pass/fail.
-* **Unbounded Liveness & Timing:** Rules that something must *eventually* happen with no bound, timing races, and performance SLAs are not entry-point refusals; bounded versions (*"within N days, or raise an alarm"*) are supported.
-* **Browser Execution Boundary:** In browser-agent deployments, guarantees hold from the guard executor inward; a modified browser or bypassed extension falls outside the guard boundary.
+* **Open-core CLI vs. full generator.** This public repository ships the zero-telemetry 1-to-1 requirement-to-test CI gate (`check`, `trace`, `matrix`, `validate`, `init`). Full deterministic code generation, Z3 boundary proofs, and switch-off runs live in the hosted [Ifiok](https://ifiok.archiet.ai) platform.
+* **Traceability vs. test execution.** `archiet-guard check` verifies that every requirement has a linked test; run your language test suite (`unittest` / `pytest` / `go test` / `jest`) alongside it in CI.
+* **Unbounded liveness & timing.** Rules that something must *eventually* happen, with no bound, timing races and performance limits are not refusals at an entry point and are not covered. Bounded versions (*"within N days, or an alarm"*) are.
+* **Browser trust boundary.** In browser-agent deployments, guarantees hold from the guards inward; a modified extension or browser defeats it.
 
 ---
 
-## More from Archiet LTD
-
-`archiet-guard` (Apache 2.0) gives you the open-source CI traceability gate for existing Python and Go repositories.
-
-For specification-driven multi-stack application generation with requirement-to-code traceability, see **[https://ifiok.archiet.ai/guard](https://ifiok.archiet.ai/guard)**, **[https://ifiok.archiet.ai/vs/rattle](https://ifiok.archiet.ai/vs/rattle)**, and **[https://ifiok.archiet.ai/pricing](https://ifiok.archiet.ai/pricing)**.
+For full specification-to-code generation, plans and pricing, see **[https://ifiok.archiet.ai](https://ifiok.archiet.ai)** and **[https://ifiok.archiet.ai/pricing](https://ifiok.archiet.ai/pricing)**.
