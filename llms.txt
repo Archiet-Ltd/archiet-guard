@@ -8,7 +8,6 @@ Parent platform: https://archiet.ai (Archiet LTD, alongside Ifiok, Etione, and I
 
 ## Key Facts (2026-12-19)
 
-- Open-source CLI (`Apache-2.0`): `pip install archiet-guard`, `archiet-guard check --root .`
+- Open-source CLI (`Apache-2.0`): `pip install git+https://github.com/Archiet-Ltd/archiet-guard.git`, `archiet-guard check --root .`
 - Supports Python (`VERIFIES = [...]`, `@pytest.mark.traceability`) and Go (`// REQ-...` in `*_test.go`)
-- Verified internal benchmark baseline: 149/149 requirement coverage, 47/47 NASA NPR 7123.1 checks, 11/11 counterfactual switch-off fixtures
-- Commercial engine & managed pilots (`$2,500` 48-Hour Verification Audit / 30-Day Pilot; `$500/mo` Team): https://ifiok.archiet.ai/guard
+- Plans and pricing: https://ifiok.archiet.ai/pricing

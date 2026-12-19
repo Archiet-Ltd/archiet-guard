@@ -9,7 +9,7 @@
 | Dimension | Anthropic Rattle (Apache 2.0) | Archiet Guard (`archiet-guard`) |
 | :--- | :--- | :--- |
 | **Primary Question** | Does this function satisfy code-level formal contracts (`requires` / `ensures`)? | Does this repository enforce **every stated business rule** end-to-end? |
-| **Unit of Proof** | Program functions & compiler proofs (AnTT) | **One test per business rule** (`VERIFIES`) + counterfactual switch-off gate |
+| **Unit of Proof** | Program functions & compiler proofs (AnTT) | **One test per business rule** (`VERIFIES`) + CI release gate |
 | **Languages** | Experimental Rattle language | **Python & Go** CI gate (open-core); **6 targets** via [Ifiok](https://ifiok.archiet.ai/guard) |
 | **Traceability** | Code proof obligations | Spec-to-code-to-test matrix + NASA NPR 7123.1 (`P01`–`P17`) audit pack |
 
@@ -18,7 +18,7 @@
 ## 30-Second Quickstart
 
 ```bash
-pip install archiet-guard
+pip install git+https://github.com/Archiet-Ltd/archiet-guard.git
 archiet-guard init
 archiet-guard check --root .
 ```
@@ -64,21 +64,8 @@ Emits a deterministic JSON compliance record (`declared`, `covered`, `missing`, 
 
 ---
 
-## Verified Proof Benchmarks (`2026-12-19`)
+## More from Archiet LTD
 
-From Archiet LTD's internal self-build verification baseline ([full report](benchmarks/VERIFIED-EVIDENCE-2026-12-19.md)):
-* **Requirement Test Coverage (`nasa-evidence`):** **`149 / 149` passing** (`0` failing, `0` undeclared)
-* **Lifecycle Traceability (`nasa-check`):** **`47 / 47` products hold** (`0` gaps across NASA NPR 7123.1 `P01`–`P17`)
-* **Defect & Counterfactual Switch-Off Fixtures:** **`11 / 11` fixtures pass**
-* **Self-Check & Fixed-Defect Suites:** **`70 / 70` tests pass** (`8/8` suites); **`24 / 24` self-build controls pass**
+`archiet-guard` (Apache 2.0) gives you the open-source CI traceability gate for existing Python and Go repositories.
 
----
-
-## Upgrade to Full Deterministic Code Generation & Counterfactual Switch-Off
-
-`archiet-guard` (Apache 2.0) gives you the open-source CI traceability gate for existing Python and Go repositories. When you need:
-* **Automated multi-stack code generation** (`Backend`, `Database`, `API Gateway`, `OPA/Rego`, `Import`, `Smart Contract`) with **3-of-3 byte-identical builds**, and
-* **Counterfactual switch-off verification** (proving every rule's own test fails when that rule is disabled), or
-* **A 48-Hour AI-Code Business-Rule Audit / 30-Day Enterprise Pilot (`$2,500`)** by **Archiet LTD**,
-
-visit **[https://ifiok.archiet.ai/guard](https://ifiok.archiet.ai/guard)** or **[https://ifiok.archiet.ai/vs/rattle](https://ifiok.archiet.ai/vs/rattle)**.
+For specification-driven multi-stack application generation with requirement-to-code traceability, see **[https://ifiok.archiet.ai/guard](https://ifiok.archiet.ai/guard)**, **[https://ifiok.archiet.ai/vs/rattle](https://ifiok.archiet.ai/vs/rattle)**, and **[https://ifiok.archiet.ai/pricing](https://ifiok.archiet.ai/pricing)**.
