@@ -11,7 +11,7 @@
 | **Primary Question** | Does this function satisfy code-level formal contracts (`requires` / `ensures`)? | Does this repository enforce **every stated business rule** end-to-end? |
 | **Unit of Proof** | Program functions & compiler proofs (AnTT) | **One test per business rule** (`VERIFIES`) + CI release gate |
 | **Languages** | Experimental Rattle language | **Python & Go** CI gate (open-core); **6 targets** via [Ifiok](https://ifiok.archiet.ai/guard) |
-| **Traceability** | Code proof obligations | Spec-to-code-to-test matrix + NASA NPR 7123.1 (`P01`–`P17`) audit pack |
+| **Traceability** | Code proof obligations | Spec-to-code-to-test matrix + deterministic CI JSON audit artifact |
 
 ---
 
