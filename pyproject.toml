@@ -39,3 +39,6 @@ Repository = "https://github.com/Archiet-Ltd/archiet-guard"
 
 [project.scripts]
 archiet-guard = "archiet_guard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["archiet_guard*"]
