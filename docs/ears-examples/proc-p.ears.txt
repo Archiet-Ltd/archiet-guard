@@ -1,0 +1,57 @@
+# proc-model-p.json: every rule as a sentence (written by sentences/ears2.py; parse back with ears2.py parse)
+PROC-AC-01 (source test): When a Requisition is created, the system shall set its status to draft. Says: "initial_state rule (test model)".
+PROC-AC-02 (source test): When a PurchaseOrder is created, the system shall set its status to issued. Says: "initial_state rule (test model)".
+PROC-AC-03 (source test): When a GoodsReceipt is created, the system shall set its status to recorded. Says: "initial_state rule (test model)".
+PROC-AC-04 (source test): When a SupplierInvoice is created, the system shall set its status to received. Says: "initial_state rule (test model)".
+PROC-AC-05 (source test): When a Payment is created, the system shall set its status to recorded. Says: "initial_state rule (test model)".
+PROC-AC-06 (source test): The system shall allow a Requisition to move from draft to approved. Says: "transition rule (test model)".
+PROC-AC-07 (source test): The system shall allow a Requisition to move from approved to ordered. Says: "transition rule (test model)".
+PROC-AC-08 (source test): The system shall allow a PurchaseOrder to move from issued to received. Says: "transition rule (test model)".
+PROC-AC-09 (source test): The system shall allow a PurchaseOrder to move from received to closed. Says: "transition rule (test model)".
+PROC-AC-10 (source test): The system shall allow a SupplierInvoice to move from received to approved. Says: "transition rule (test model)".
+PROC-AC-11 (source test): The system shall allow a SupplierInvoice to move from approved to paid. Says: "transition rule (test model)".
+PROC-AC-12 (source test): When check_order is performed on a PurchaseOrder, the system shall require its status to be issued or received. Says: "step_precondition rule (test model)".
+PROC-AC-13 (source test): When a PurchaseOrder is created, the system shall require the Requisition named by its requisition_id to be approved, and shall set its status to issued. Says: "precondition rule (test model)".
+PROC-AC-14 (source test): When a GoodsReceipt is created, the system shall require the PurchaseOrder named by its po_id to be issued, and shall set its status to recorded. Says: "precondition rule (test model)".
+PROC-AC-15 (source test): When a SupplierInvoice is created, the system shall require the PurchaseOrder named by its po_id to be received, and shall set its status to received. Says: "precondition rule (test model)".
+PROC-AC-16 (source test): When a Payment is created, the system shall require the SupplierInvoice named by its invoice_id to be approved, and shall set its status to recorded. Says: "precondition rule (test model)".
+PROC-AC-17 (source test): Only buyer shall create a Supplier. Says: "role_create rule (test model)".
+PROC-AC-18 (source test): Only requester shall create a Requisition. Says: "role_create rule (test model)".
+PROC-AC-19 (source test): Only buyer shall create a PurchaseOrder. Says: "role_create rule (test model)".
+PROC-AC-20 (source test): Only storekeeper shall create a GoodsReceipt. Says: "role_create rule (test model)".
+PROC-AC-21 (source test): Only payables_clerk shall create a SupplierInvoice. Says: "role_create rule (test model)".
+PROC-AC-22 (source test): Only treasurer shall create a Payment. Says: "role_create rule (test model)".
+PROC-AC-23 (source test): Only budget_holder shall move a Requisition from draft to approved. Says: "role_transition rule (test model)".
+PROC-AC-24 (source test): Only buyer shall move a Requisition from approved to ordered. Says: "role_transition rule (test model)".
+PROC-AC-25 (source test): Only storekeeper shall move a PurchaseOrder from issued to received. Says: "role_transition rule (test model)".
+PROC-AC-26 (source test): Only buyer shall move a PurchaseOrder from received to closed. Says: "role_transition rule (test model)".
+PROC-AC-27 (source test): Only payables_manager shall move a SupplierInvoice from received to approved. Says: "role_transition rule (test model)".
+PROC-AC-28 (source test): Only treasurer shall move a SupplierInvoice from approved to paid. Says: "role_transition rule (test model)".
+PROC-AC-29 (source test): Only buyer shall perform check_order on a PurchaseOrder. Says: "role_action rule (test model)".
+PROC-AC-30 (source test): When a Requisition is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PROC-AC-31 (source test): When a PurchaseOrder is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PROC-AC-32 (source test): When a GoodsReceipt is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PROC-AC-33 (source test): When a SupplierInvoice is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PROC-AC-34 (source test): When a Payment is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PROC-AC-35 (source test): When a Requisition is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PROC-AC-36 (source test): When a PurchaseOrder is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PROC-AC-37 (source test): When a SupplierInvoice is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PROC-AC-38 (source test): When a PurchaseOrder is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PROC-AC-39 (source test): When a GoodsReceipt is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PROC-AC-40 (source test): When a SupplierInvoice is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PROC-AC-41 (source test): When a Payment is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PROC-AC-42 (source test): The system shall refuse a Supplier whose supplier_code is already used. Says: "identifier rule (test model)".
+PROC-AC-43 (source test): The system shall refuse a Requisition whose req_number is already used. Says: "identifier rule (test model)".
+PROC-AC-44 (source test): The system shall refuse a PurchaseOrder whose po_number is already used. Says: "identifier rule (test model)".
+PROC-AC-45 (source test): The system shall refuse a SupplierInvoice whose invoice_ref is already used. Says: "identifier rule (test model)".
+PROC-AC-46 (source test): The system shall refuse a Supplier whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-47 (source test): The system shall refuse a Requisition whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-48 (source test): The system shall refuse a PurchaseOrder whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-49 (source test): The system shall refuse a GoodsReceipt whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-50 (source test): The system shall refuse a SupplierInvoice whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-51 (source test): The system shall refuse a Payment whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PROC-AC-52 (source test): When a SupplierInvoice moves from approved to paid, the system shall require Payment records linked by invoice_id whose amount total at least its amount. Says: "settlement rule (test model)".
+PROC-AC-53 (source test): The system shall refuse a GoodsReceipt whose quantity is below 1 or above 100000. Says: "range rule (test model)".
+PROC-AC-54 (source test): The system shall refuse a Payment whose amount is below 0.01. Says: "range rule (test model)".
+PROC-AC-55 (source test): The system shall refuse a SupplierInvoice whose amount exceeds the total of the PurchaseOrder named by its po_id. Says: "limit_by_link rule (test model)".
+PROC-AC-56 (source test): The system shall refuse a PurchaseOrder whose total exceeds the credit_limit of the Supplier named by its supplier_id. Says: "limit_by_link rule (test model)".

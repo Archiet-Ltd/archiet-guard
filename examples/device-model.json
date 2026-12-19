@@ -1,0 +1,605 @@
+{
+ "acceptance_criteria": [
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Valve",
+   "id": "DEV-AC-01",
+   "kind": "initial_state",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Reading",
+   "id": "DEV-AC-02",
+   "kind": "initial_state",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test",
+   "to": "recorded"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Valve",
+   "from": "closed",
+   "id": "DEV-AC-03",
+   "kind": "transition",
+   "source": "test",
+   "to": "open"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Valve",
+   "from": "open",
+   "id": "DEV-AC-04",
+   "kind": "transition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Valve",
+   "from": "closed",
+   "id": "DEV-AC-05",
+   "kind": "transition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test",
+   "to": "locked"
+  },
+  {
+   "description": "precondition rule (test model)",
+   "entity": "Reading",
+   "fk": "valve_id",
+   "id": "DEV-AC-06",
+   "in": [
+    "open",
+    "closed"
+   ],
+   "kind": "precondition",
+   "sets_status": "recorded",
+   "source": "test",
+   "target": "Valve"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Valve",
+   "id": "DEV-AC-07",
+   "kind": "role_create",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "roles": [
+    "technician"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Reading",
+   "id": "DEV-AC-08",
+   "kind": "role_create",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "roles": [
+    "sensor"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Valve",
+   "from": "closed",
+   "id": "DEV-AC-09",
+   "kind": "role_transition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "roles": [
+    "controller"
+   ],
+   "source": "test",
+   "to": "open"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Valve",
+   "from": "open",
+   "id": "DEV-AC-10",
+   "kind": "role_transition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "roles": [
+    "controller"
+   ],
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Valve",
+   "from": "closed",
+   "id": "DEV-AC-11",
+   "kind": "role_transition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "roles": [
+    "technician"
+   ],
+   "source": "test",
+   "to": "locked"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Valve",
+   "id": "DEV-AC-12",
+   "kind": "state_api_create",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Reading",
+   "id": "DEV-AC-13",
+   "kind": "state_api_create",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Valve",
+   "id": "DEV-AC-14",
+   "kind": "state_api_move",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "state_api_precondition rule (test model)",
+   "entity": "Reading",
+   "id": "DEV-AC-15",
+   "kind": "state_api_precondition",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Valve",
+   "field": "valve_ref",
+   "id": "DEV-AC-16",
+   "kind": "identifier",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Valve",
+   "id": "DEV-AC-17",
+   "kind": "field_rules",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Reading",
+   "id": "DEV-AC-18",
+   "kind": "field_rules",
+   "not_realised_because": "device test model: a design rule with no stakeholder requirement of its own",
+   "source": "test"
+  },
+  {
+   "description": "range rule (test model)",
+   "entity": "Reading",
+   "field": "pressure_kpa",
+   "id": "DEV-AC-19",
+   "kind": "range",
+   "max": "1000",
+   "min": "0",
+   "source": "test"
+  }
+ ],
+ "allocations": [
+  {
+   "action": "record_reading",
+   "id": "alloc.record_reading",
+   "part": "PressureSensor"
+  },
+  {
+   "action": "open_valve",
+   "id": "alloc.open_valve",
+   "part": "Controller"
+  },
+  {
+   "action": "close_valve",
+   "id": "alloc.close_valve",
+   "part": "Controller"
+  },
+  {
+   "action": "lock_valve",
+   "id": "alloc.lock_valve",
+   "part": "ValveActuator"
+  },
+  {
+   "action": "install_valve",
+   "id": "alloc.install_valve",
+   "part": "ValveActuator"
+  }
+ ],
+ "capabilities": [],
+ "genome_version": "1.0",
+ "interfaces": {
+  "PressureReading": {
+   "fields": {
+    "pressure_kpa": {
+     "max": 1000,
+     "min": 0,
+     "type": "integer"
+    },
+    "valve_ref": {
+     "type": "string"
+    }
+   }
+  },
+  "ValveCommand": {
+   "fields": {
+    "command": {
+     "type": "enum",
+     "values": [
+      "open",
+      "close",
+      "lock"
+     ]
+    },
+    "valve_ref": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "valve": {
+   "description": "test",
+   "entities": {
+    "Reading": {
+     "description": "test",
+     "fields": {
+      "pressure_kpa": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "recorded"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "valve_id": {
+       "foreign_key": "Valve.id",
+       "required": true,
+       "type": "uuid"
+      }
+     }
+    },
+    "Valve": {
+     "description": "test",
+     "fields": {
+      "status": {
+       "enum_values": [
+        "closed",
+        "open",
+        "locked"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "valve_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "parts": {
+  "Controller": {
+   "description": "decides when the valve opens, closes or locks"
+  },
+  "PressureSensor": {
+   "description": "measures line pressure"
+  },
+  "ValveActuator": {
+   "description": "moves the valve"
+  }
+ },
+ "ports": [
+  {
+   "direction": "out",
+   "id": "port.sensor.out",
+   "interface": "PressureReading",
+   "part": "PressureSensor"
+  },
+  {
+   "direction": "in",
+   "id": "port.controller.in",
+   "interface": "PressureReading",
+   "part": "Controller"
+  },
+  {
+   "direction": "out",
+   "id": "port.controller.cmd",
+   "interface": "ValveCommand",
+   "part": "Controller"
+  },
+  {
+   "direction": "in",
+   "id": "port.actuator.cmd",
+   "interface": "ValveCommand",
+   "part": "ValveActuator"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "DEV-R1",
+   "realised_by": [
+    "DEV-AC-03",
+    "alloc.open_valve"
+   ],
+   "text": "The controller shall open the valve only from closed."
+  },
+  {
+   "id": "DEV-R2",
+   "realised_by": [
+    "PressureReading",
+    "DEV-AC-19"
+   ],
+   "text": "The sensor shall report pressure between 0 and 1000 kPa."
+  },
+  {
+   "id": "DEV-R3",
+   "realised_by": [
+    "DEV-AC-06"
+   ],
+   "text": "A locked valve shall not report readings."
+  },
+  {
+   "id": "DEV-Q1",
+   "quality": {
+    "bound": "<=",
+    "measure": "response_time",
+    "unit": "ms",
+    "value": 50
+   },
+   "realised_by": [
+    "Controller"
+   ],
+   "text": "The controller shall answer a reading within 50 ms."
+  },
+  {
+   "id": "DEV-Q2",
+   "quality": {
+    "bound": ">=",
+    "measure": "availability",
+    "unit": "percent",
+    "value": 99.9
+   },
+   "realised_by": [
+    "Controller"
+   ],
+   "text": "The controller shall be available 99.9 percent of each month."
+  },
+  {
+   "id": "DEV-Q3",
+   "quality": {
+    "bound": ">=",
+    "measure": "throughput",
+    "unit": "per_second",
+    "value": 100
+   },
+   "realised_by": [
+    "port.sensor.out"
+   ],
+   "text": "The sensor port shall carry at least 100 readings a second."
+  },
+  {
+   "id": "DEV-Q4",
+   "quality": {
+    "bound": "<=",
+    "measure": "cost",
+    "unit": "USD_per_month",
+    "value": 5
+   },
+   "realised_by": [
+    "Controller"
+   ],
+   "text": "Running the controller shall cost at most 5 USD a month."
+  }
+ ],
+ "screens": [
+  {
+   "action": "install_valve",
+   "id": "screen.install_valve",
+   "name": "Install Valve",
+   "next": "",
+   "position": 0,
+   "process": "Valve Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.technician",
+     "name": "Technician",
+     "slug": "technician"
+    }
+   ],
+   "step": "step.install_valve",
+   "writes": [
+    "Valve"
+   ]
+  },
+  {
+   "action": "open_valve",
+   "id": "screen.open_valve",
+   "name": "Open Valve",
+   "next": "",
+   "position": 1,
+   "process": "Valve Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Valve",
+     "in": [
+      "closed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.controller",
+     "name": "Controller",
+     "slug": "controller"
+    }
+   ],
+   "step": "step.open_valve",
+   "writes": [
+    "Valve"
+   ]
+  },
+  {
+   "action": "close_valve",
+   "id": "screen.close_valve",
+   "name": "Close Valve",
+   "next": "",
+   "position": 2,
+   "process": "Valve Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Valve",
+     "in": [
+      "open"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.controller",
+     "name": "Controller",
+     "slug": "controller"
+    }
+   ],
+   "step": "step.close_valve",
+   "writes": [
+    "Valve"
+   ]
+  },
+  {
+   "action": "lock_valve",
+   "id": "screen.lock_valve",
+   "name": "Lock Valve",
+   "next": "",
+   "position": 3,
+   "process": "Valve Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Valve",
+     "in": [
+      "closed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.technician",
+     "name": "Technician",
+     "slug": "technician"
+    }
+   ],
+   "step": "step.lock_valve",
+   "writes": [
+    "Valve"
+   ]
+  },
+  {
+   "action": "record_reading",
+   "id": "screen.record_reading",
+   "name": "Record Reading",
+   "next": "",
+   "position": 4,
+   "process": "Valve Control",
+   "reads": [
+    "Valve"
+   ],
+   "requires": [
+    {
+     "entity": "Valve",
+     "in": [
+      "open",
+      "closed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.sensor",
+     "name": "Sensor",
+     "slug": "sensor"
+    }
+   ],
+   "step": "step.record_reading",
+   "writes": [
+    "Reading"
+   ]
+  }
+ ],
+ "settlement_rules": [],
+ "solution_name": "Valve controller (TEST MODEL, not confirmed)",
+ "solution_slug": "device-test",
+ "state_machines": [
+  {
+   "entity": "Valve",
+   "states": [
+    "closed",
+    "open",
+    "locked"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "closed",
+     "to": "open",
+     "trigger": "open_valve"
+    },
+    {
+     "from": "open",
+     "to": "closed",
+     "trigger": "close_valve"
+    },
+    {
+     "from": "closed",
+     "to": "locked",
+     "trigger": "lock_valve"
+    }
+   ]
+  },
+  {
+   "entity": "Reading",
+   "states": [
+    "recorded"
+   ],
+   "status_field": "status",
+   "transitions": []
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Reading",
+   "fk": "valve_id",
+   "in": [
+    "open",
+    "closed"
+   ],
+   "sets_status": "recorded",
+   "target": "Valve"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}

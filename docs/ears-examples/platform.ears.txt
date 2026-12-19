@@ -1,0 +1,65 @@
+# platform.json: every rule as a sentence (written by sentences/ears2.py; parse back with ears2.py parse)
+PLAT-AC-01 (source test): When a Connection is created, the system shall set its status to new. Says: "initial_state rule (test model)".
+PLAT-AC-02 (source test): When a Frame is created, the system shall set its status to sent. Says: "initial_state rule (test model)".
+PLAT-AC-03 (source test): When an Image is created, the system shall set its status to pushed. Says: "initial_state rule (test model)".
+PLAT-AC-04 (source test): When a Release is created, the system shall set its status to draft. Says: "initial_state rule (test model)".
+PLAT-AC-05 (source test): When a Migration is created, the system shall set its status to written. Says: "initial_state rule (test model)".
+PLAT-AC-06 (source test): When a Secret is created, the system shall set its status to stored. Says: "initial_state rule (test model)".
+PLAT-AC-07 (source test): The system shall allow a Connection to move from new to hello_sent. Says: "transition rule (test model)".
+PLAT-AC-08 (source test): The system shall allow a Connection to move from hello_sent to open. Says: "transition rule (test model)".
+PLAT-AC-09 (source test): The system shall allow a Connection to move from open to closed. Says: "transition rule (test model)".
+PLAT-AC-10 (source test): The system shall allow an Image to move from pushed to signed. Says: "transition rule (test model)".
+PLAT-AC-11 (source test): The system shall allow a Release to move from draft to approved. Says: "transition rule (test model)".
+PLAT-AC-12 (source test): The system shall allow a Release to move from approved to rolled_out. Says: "transition rule (test model)".
+PLAT-AC-13 (source test): The system shall allow a Release to move from rolled_out to retired. Says: "transition rule (test model)".
+PLAT-AC-14 (source test): The system shall allow a Migration to move from written to reviewed. Says: "transition rule (test model)".
+PLAT-AC-15 (source test): The system shall allow a Migration to move from reviewed to applied. Says: "transition rule (test model)".
+PLAT-AC-16 (source test): When a Frame is created, the system shall require the Connection named by its connection_id to be open, and shall set its status to sent. Says: "precondition rule (test model)".
+PLAT-AC-17 (source test): When a Release is created, the system shall require the Image named by its image_id to be signed, and shall set its status to draft. Says: "precondition rule (test model)".
+PLAT-AC-18 (source test): Only client_process shall create a Connection. Says: "role_create rule (test model)".
+PLAT-AC-19 (source test): Only client_process shall create a Frame. Says: "role_create rule (test model)".
+PLAT-AC-20 (source test): Only ci_pipeline shall create an Image. Says: "role_create rule (test model)".
+PLAT-AC-21 (source test): Only developer shall create a Release. Says: "role_create rule (test model)".
+PLAT-AC-22 (source test): Only developer shall create a Migration. Says: "role_create rule (test model)".
+PLAT-AC-23 (source test): Only platform_admin shall create a Secret. Says: "role_create rule (test model)".
+PLAT-AC-24 (source test): Only client_process shall move a Connection from new to hello_sent. Says: "role_transition rule (test model)".
+PLAT-AC-25 (source test): Only server_process shall move a Connection from hello_sent to open. Says: "role_transition rule (test model)".
+PLAT-AC-26 (source test): Only client_process shall move a Connection from open to closed. Says: "role_transition rule (test model)".
+PLAT-AC-27 (source test): Only signing_service shall move an Image from pushed to signed. Says: "role_transition rule (test model)".
+PLAT-AC-28 (source test): Only release_manager shall move a Release from draft to approved. Says: "role_transition rule (test model)".
+PLAT-AC-29 (source test): Only deployer shall move a Release from approved to rolled_out. Says: "role_transition rule (test model)".
+PLAT-AC-30 (source test): Only deployer shall move a Release from rolled_out to retired. Says: "role_transition rule (test model)".
+PLAT-AC-31 (source test): Only dba shall move a Migration from written to reviewed. Says: "role_transition rule (test model)".
+PLAT-AC-32 (source test): Only dba shall move a Migration from reviewed to applied. Says: "role_transition rule (test model)".
+PLAT-AC-33 (source test): When a Connection is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-34 (source test): When a Frame is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-35 (source test): When an Image is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-36 (source test): When a Release is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-37 (source test): When a Migration is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-38 (source test): When a Secret is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+PLAT-AC-39 (source test): When a Connection is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PLAT-AC-40 (source test): When an Image is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PLAT-AC-41 (source test): When a Release is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PLAT-AC-42 (source test): When a Migration is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+PLAT-AC-43 (source test): When a Frame is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PLAT-AC-44 (source test): When a Release is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+PLAT-AC-45 (source test): The system shall refuse a Connection whose conn_ref is already used. Says: "identifier rule (test model)".
+PLAT-AC-46 (source test): The system shall refuse an Image whose digest is already used. Says: "identifier rule (test model)".
+PLAT-AC-47 (source test): The system shall refuse a Release whose release_ref is already used. Says: "identifier rule (test model)".
+PLAT-AC-48 (source test): The system shall refuse a Migration whose migration_ref is already used. Says: "identifier rule (test model)".
+PLAT-AC-49 (source test): The system shall refuse a Secret whose secret_name is already used. Says: "identifier rule (test model)".
+PLAT-AC-50 (source test): The system shall refuse a Connection whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-51 (source test): The system shall refuse a Frame whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-52 (source test): The system shall refuse an Image whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-53 (source test): The system shall refuse a Release whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-54 (source test): The system shall refuse a Migration whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-55 (source test): The system shall refuse a Secret whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+PLAT-AC-56 (source test): The system shall refuse a Frame whose size_bytes is below 1 or above 16384. Says: "range rule (test model)".
+PLAT-AC-57 (source test): The system shall refuse a Release whose replicas is below 1 or above 100. Says: "range rule (test model)".
+PLAT-AC-58 (source step.apply_migration): The system shall refuse a move of a Migration to applied by the person who did create to it. Says: "Whoever wrote a schema migration MUST NOT apply it; an apply by its author is refused.".
+PLAT-AC-59 (source step.apply_migration): The system shall refuse a move of a Migration to applied more than 7 days after create. Says: "A migration MUST NOT be applied more than 7 days after it was written; a stale migration is refused.".
+PLAT-AC-60 (source step.send_frame): The system shall refuse a new Frame when the size_bytes of the Frame records the person created today plus its size_bytes exceeds 65536. Says: "One client process MUST NOT send more than 65536 bytes a day; a frame that would exceed it is refused.".
+PLAT-AC-61 (source step.draft_release): The system shall refuse a new Release whose max_replicas is less than its min_replicas. Says: "A release max_replicas MUST NOT be below its min_replicas; such a release is refused.".
+PLAT-AC-62 (source step.store_secret): Only platform_admin shall read a Secret. Says: "Only platform_admin MAY read a Secret; a read by any other role is refused.".
+PLAT-AC-63 (source step.draft_release): When developer reads a Release, the system shall hide its replicas, min_replicas and max_replicas. Says: "A developer MAY read a Release but MUST NOT see its replica counts; they are left out of what is returned.".
+PLAT-AC-64 (source step.review_migration): The system shall flag a Migration that is still written more than 3 days after create. Says: "A migration MUST NOT stay unreviewed for more than 3 days; the daily sweep raises an alarm for each one that does.".

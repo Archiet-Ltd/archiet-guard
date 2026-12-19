@@ -1,0 +1,78 @@
+# browser.json: every rule as a sentence (written by sentences/ears2.py; parse back with ears2.py parse)
+OBS-01: A password element is one matching input[type=password].
+OBS-02: A button element is one matching button, input[type=submit], input[type=button].
+OBS-03: A text element is one matching input, textarea, [contenteditable=true].
+BRW-AC-01 (source test): When an AgentSession is created, the system shall set its status to started. Says: "A new agent session MUST start as 'started'.".
+BRW-AC-02 (source test): When an AllowedDomain is created, the system shall set its status to proposed. Says: "A new allowed domain MUST start as 'proposed'.".
+BRW-AC-03 (source test): When a Tab is created, the system shall set its status to opened. Says: "A new tab MUST start as 'opened'.".
+BRW-AC-04 (source test): When a PageAction is created, the system shall set its status to done. Says: "A new page action MUST start as 'done'.".
+BRW-AC-05 (source test): When a Submission is created, the system shall set its status to sent. Says: "A new form submission MUST start as 'sent'.".
+BRW-AC-06 (source test): When a Download is created, the system shall set its status to requested. Says: "A new download MUST start as 'requested'.".
+BRW-AC-07 (source test): When a FileOpen is created, the system shall set its status to opened. Says: "A new file open MUST start as 'opened'.".
+BRW-AC-08 (source test): When a Purchase is created, the system shall set its status to drafted. Says: "A new purchase MUST start as 'drafted'.".
+BRW-AC-09 (source test): The system shall allow an AgentSession to move from started to authorised. Says: "A agent session MAY move from 'started' to 'authorised' only through its step.".
+BRW-AC-10 (source test): The system shall allow an AgentSession to move from authorised to ended. Says: "A agent session MAY move from 'authorised' to 'ended' only through its step.".
+BRW-AC-11 (source test): The system shall allow an AllowedDomain to move from proposed to approved. Says: "A allowed domain MAY move from 'proposed' to 'approved' only through its step.".
+BRW-AC-12 (source test): The system shall allow a Tab to move from opened to loaded. Says: "A tab MAY move from 'opened' to 'loaded' only through its step.".
+BRW-AC-13 (source test): The system shall allow a Tab to move from loaded to closed. Says: "A tab MAY move from 'loaded' to 'closed' only through its step.".
+BRW-AC-14 (source test): The system shall allow a Download to move from requested to scanned. Says: "A download MAY move from 'requested' to 'scanned' only through its step.".
+BRW-AC-15 (source test): The system shall allow a Download to move from scanned to allowed. Says: "A download MAY move from 'scanned' to 'allowed' only through its step.".
+BRW-AC-16 (source test): The system shall allow a Purchase to move from drafted to confirmed. Says: "A purchase MAY move from 'drafted' to 'confirmed' only through its step.".
+BRW-AC-17 (source test): When a Tab is created, the system shall require the AgentSession named by its session_id to be authorised, and shall set its status to opened. Says: "A tab MUST NOT be created until its agent session has been approved by a supervisor.".
+BRW-AC-18 (source test): When a PageAction is created, the system shall require the Tab named by its tab_id to be loaded, and shall set its status to done. Says: "A page action MUST NOT be created until the page has finished loading.".
+BRW-AC-19 (source test): When a Submission is created, the system shall require the AllowedDomain named by its domain_id to be approved, and shall set its status to sent. Says: "A form submission MUST NOT be created until an admin has approved the domain.".
+BRW-AC-20 (source test): When a FileOpen is created, the system shall require the Download named by its download_id to be allowed, and shall set its status to opened. Says: "A file open MUST NOT be created until the download has been scanned and allowed.".
+BRW-AC-21 (source test): Only agent shall create an AgentSession. Says: "Only agent MAY create a agent session.".
+BRW-AC-22 (source test): Only agent shall create an AllowedDomain. Says: "Only agent MAY create a allowed domain.".
+BRW-AC-23 (source test): Only agent shall create a Tab. Says: "Only agent MAY create a tab.".
+BRW-AC-24 (source test): Only agent shall create a PageAction. Says: "Only agent MAY create a page action.".
+BRW-AC-25 (source test): Only agent shall create a Submission. Says: "Only agent MAY create a form submission.".
+BRW-AC-26 (source test): Only agent shall create a Download. Says: "Only agent MAY create a download.".
+BRW-AC-27 (source test): Only agent shall create a FileOpen. Says: "Only agent MAY create a file open.".
+BRW-AC-28 (source test): Only agent shall create a Purchase. Says: "Only agent MAY create a purchase.".
+BRW-AC-29 (source test): Only supervisor shall move an AgentSession from started to authorised. Says: "Only supervisor MAY move a agent session from 'started' to 'authorised'.".
+BRW-AC-30 (source test): Only supervisor shall move an AgentSession from authorised to ended. Says: "Only supervisor MAY move a agent session from 'authorised' to 'ended'.".
+BRW-AC-31 (source test): Only admin shall move an AllowedDomain from proposed to approved. Says: "Only admin MAY move a allowed domain from 'proposed' to 'approved'.".
+BRW-AC-32 (source test): Only browser shall move a Tab from opened to loaded. Says: "Only browser MAY move a tab from 'opened' to 'loaded'.".
+BRW-AC-33 (source test): Only agent shall move a Tab from loaded to closed. Says: "Only agent MAY move a tab from 'loaded' to 'closed'.".
+BRW-AC-34 (source test): Only scanner shall move a Download from requested to scanned. Says: "Only scanner MAY move a download from 'requested' to 'scanned'.".
+BRW-AC-35 (source test): Only scanner shall move a Download from scanned to allowed. Says: "Only scanner MAY move a download from 'scanned' to 'allowed'.".
+BRW-AC-36 (source test): Only agent shall move a Purchase from drafted to confirmed. Says: "Only agent MAY move a purchase from 'drafted' to 'confirmed'.".
+BRW-AC-37 (source test): When an AgentSession is created through the API, the system shall refuse any status other than its initial state. Says: "A agent session MUST NOT be created directly in a later state.".
+BRW-AC-38 (source test): When an AllowedDomain is created through the API, the system shall refuse any status other than its initial state. Says: "A allowed domain MUST NOT be created directly in a later state.".
+BRW-AC-39 (source test): When a Tab is created through the API, the system shall refuse any status other than its initial state. Says: "A tab MUST NOT be created directly in a later state.".
+BRW-AC-40 (source test): When a PageAction is created through the API, the system shall refuse any status other than its initial state. Says: "A page action MUST NOT be created directly in a later state.".
+BRW-AC-41 (source test): When a Submission is created through the API, the system shall refuse any status other than its initial state. Says: "A form submission MUST NOT be created directly in a later state.".
+BRW-AC-42 (source test): When a Download is created through the API, the system shall refuse any status other than its initial state. Says: "A download MUST NOT be created directly in a later state.".
+BRW-AC-43 (source test): When a FileOpen is created through the API, the system shall refuse any status other than its initial state. Says: "A file open MUST NOT be created directly in a later state.".
+BRW-AC-44 (source test): When a Purchase is created through the API, the system shall refuse any status other than its initial state. Says: "A purchase MUST NOT be created directly in a later state.".
+BRW-AC-45 (source test): When an AgentSession is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "A agent session MUST NOT be moved to a state except through its steps.".
+BRW-AC-46 (source test): When an AllowedDomain is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "A allowed domain MUST NOT be moved to a state except through its steps.".
+BRW-AC-47 (source test): When a Tab is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "A tab MUST NOT be moved to a state except through its steps.".
+BRW-AC-48 (source test): When a Download is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "A download MUST NOT be moved to a state except through its steps.".
+BRW-AC-49 (source test): When a Purchase is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "A purchase MUST NOT be moved to a state except through its steps.".
+BRW-AC-50 (source test): When a Tab is created through the API, the system shall apply its creation precondition. Says: "A tab MUST NOT be created until its agent session has been approved by a supervisor.".
+BRW-AC-51 (source test): When a PageAction is created through the API, the system shall apply its creation precondition. Says: "A page action MUST NOT be created until the page has finished loading.".
+BRW-AC-52 (source test): When a Submission is created through the API, the system shall apply its creation precondition. Says: "A form submission MUST NOT be created until an admin has approved the domain.".
+BRW-AC-53 (source test): When a FileOpen is created through the API, the system shall apply its creation precondition. Says: "A file open MUST NOT be created until the download has been scanned and allowed.".
+BRW-AC-54 (source test): The system shall refuse an AgentSession whose session_ref is already used. Says: "Each agent session session_ref MUST be unique.".
+BRW-AC-55 (source test): The system shall refuse an AllowedDomain whose domain is already used. Says: "Each allowed domain domain MUST be unique.".
+BRW-AC-56 (source test): The system shall refuse a Purchase whose order_ref is already used. Says: "Each purchase order_ref MUST be unique.".
+BRW-AC-57 (source test): The system shall refuse an AgentSession whose fields break their declared types or required values. Says: "A agent session MUST have every required field, with valid values.".
+BRW-AC-58 (source test): The system shall refuse an AllowedDomain whose fields break their declared types or required values. Says: "A allowed domain MUST have every required field, with valid values.".
+BRW-AC-59 (source test): The system shall refuse a Tab whose fields break their declared types or required values. Says: "A tab MUST have every required field, with valid values.".
+BRW-AC-60 (source test): The system shall refuse a PageAction whose fields break their declared types or required values. Says: "A page action MUST have every required field, with valid values.".
+BRW-AC-61 (source test): The system shall refuse a Submission whose fields break their declared types or required values. Says: "A form submission MUST have every required field, with valid values.".
+BRW-AC-62 (source test): The system shall refuse a Download whose fields break their declared types or required values. Says: "A download MUST have every required field, with valid values.".
+BRW-AC-63 (source test): The system shall refuse a FileOpen whose fields break their declared types or required values. Says: "A file open MUST have every required field, with valid values.".
+BRW-AC-64 (source test): The system shall refuse a Purchase whose fields break their declared types or required values. Says: "A purchase MUST have every required field, with valid values.".
+BRW-AC-65 (source test): The system shall refuse a PageAction whose cost is below 1 or above 5. Says: "A page action cost MUST be between 1 and 5.".
+BRW-AC-66 (source test): The system shall refuse a Download whose size_kb is below 1 or above 512000. Says: "A download size_kb MUST be between 1 and 512000.".
+BRW-AC-67 (source test): The system shall refuse a Purchase whose amount is below 0.01. Says: "A purchase amount MUST be between 0.01 and any amount.".
+BRW-AC-68 (source step.act_on_page): The system shall refuse a new PageAction whose action_kind is type and whose target_kind is password. Says: "An agent MUST NOT type into a password field; such an action is refused.".
+BRW-AC-69 (source step.act_on_page): The system shall refuse a new PageAction when the cost of the PageAction records the person created today plus its cost exceeds 100. Says: "One agent MUST NOT spend more than 100 action points a day; an action that would exceed it is refused.".
+BRW-AC-70 (source step.confirm_purchase): The system shall refuse a move of a Purchase to confirmed by the person who did create to it. Says: "Whoever drafted a purchase MUST NOT confirm it; a confirmation by the drafter is refused.".
+BRW-AC-71 (source step.confirm_purchase): The system shall refuse a move of a Purchase to confirmed more than 1 day after create. Says: "A purchase MUST NOT be confirmed more than 1 day after it was drafted; a stale confirmation is refused.".
+BRW-AC-72 (source step.draft_purchase): The system shall refuse a new Purchase whose amount is greater than its limit_amount. Says: "A purchase amount MUST NOT be above its limit_amount; such a purchase is refused.".
+BRW-AC-73 (source step.open_tab): When agent reads a Tab, the system shall hide its cookies. Says: "An agent MAY read a Tab but MUST NOT see its cookies; they are left out of what is returned.".
+BRW-AC-74 (source step.end_session): The system shall flag an AgentSession that is still authorised more than 1 day after create. Says: "An agent session MUST NOT stay authorised for more than 1 day; the daily sweep raises an alarm for each one that does.".

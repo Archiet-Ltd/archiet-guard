@@ -1,0 +1,42 @@
+# Order to cash: the 40 confirmed rules of examples/business-base.json (version 4261fb47), rewritten as sentences in the grammar (sentences/GRAMMAR.md).
+# Written from the confirmed rules, 19 Nov 2026; not yet read or confirmed by the owner in this form.
+CAPMAP-AC-01 (step capture-order): When an Order is created, the system shall set its status to captured.
+CAPMAP-AC-02 (step confirm-order): The system shall allow an Order to move from captured to confirmed.
+CAPMAP-AC-03 (step ship): The system shall allow an Order to move from confirmed to shipped.
+CAPMAP-AC-04 (step raise-invoice): When an Invoice is created, the system shall set its status to issued.
+CAPMAP-AC-05 (step collect-payment): The system shall allow an Invoice to move from issued to paid.
+CAPMAP-AC-06 (step assess-return): When a Return is created, the system shall set its status to assessed.
+CAPMAP-AC-07 (step issue-refund): The system shall allow a Return to move from assessed to refunded.
+CAPMAP-AC-08 (step check-stock): When check_stock_availability is performed on an Order, the system shall require its status to be captured.
+CAPMAP-AC-09 (step pick-pack): When pick_and_pack_items is performed on an Order, the system shall require its status to be confirmed.
+CAPMAP-AC-10 (step raise-invoice): When an Invoice is created, the system shall require the Order named by its order_id to be shipped, and shall set its status to issued.
+CAPMAP-AC-11 (step raise-invoice): Only accounts_officer shall create an Invoice.
+CAPMAP-AC-12 (step capture-order): Only sales_clerk shall create an Order.
+CAPMAP-AC-13 (step collect-payment): Only accounts_officer shall create a Payment.
+CAPMAP-AC-14 (step assess-return): Only warehouse_officer shall create a Return.
+CAPMAP-AC-15 (step ship): Only warehouse_officer shall create a Shipment.
+CAPMAP-AC-16 (step pick-pack): Only warehouse_officer shall create a StockItem.
+CAPMAP-AC-17 (step collect-payment): Only accounts_officer shall move an Invoice from issued to paid.
+CAPMAP-AC-18 (step confirm-order): Only sales_clerk shall move an Order from captured to confirmed.
+CAPMAP-AC-19 (step ship): Only warehouse_officer shall move an Order from confirmed to shipped.
+CAPMAP-AC-20 (step issue-refund): Only accounts_officer shall move a Return from assessed to refunded.
+CAPMAP-AC-21 (step check-stock): Only warehouse_officer shall perform check_stock_availability on an Order.
+CAPMAP-AC-22 (step pick-pack): Only warehouse_officer shall perform pick_and_pack_items on an Order.
+CAPMAP-AC-23 (step capture-order): When an Order is created through the API, the system shall refuse any status other than its initial state.
+CAPMAP-AC-24 (step capture-order): When an Order is changed through the API, the system shall refuse any status change that is not an allowed move.
+CAPMAP-AC-25 (step raise-invoice): When an Invoice is created through the API, the system shall refuse any status other than its initial state.
+CAPMAP-AC-26 (step raise-invoice): When an Invoice is changed through the API, the system shall refuse any status change that is not an allowed move.
+CAPMAP-AC-27 (step assess-return): When a Return is created through the API, the system shall refuse any status other than its initial state.
+CAPMAP-AC-28 (step assess-return): When a Return is changed through the API, the system shall refuse any status change that is not an allowed move.
+CAPMAP-AC-29 (step raise-invoice): When an Invoice is created through the API, the system shall apply its creation precondition.
+CAPMAP-AC-30 (step raise-invoice): The system shall refuse an Invoice whose invoice_number is already used.
+CAPMAP-AC-31 (step capture-order): The system shall refuse an Order whose order_number is already used.
+CAPMAP-AC-32 (step ship): The system shall refuse a Shipment whose tracking_number is already used.
+CAPMAP-AC-33 (step pick-pack): The system shall refuse a StockItem whose sku is already used.
+CAPMAP-AC-34 (step raise-invoice): The system shall refuse an Invoice whose fields break their declared types or required values.
+CAPMAP-AC-35 (step capture-order): The system shall refuse an Order whose fields break their declared types or required values.
+CAPMAP-AC-36 (step collect-payment): The system shall refuse a Payment whose fields break their declared types or required values.
+CAPMAP-AC-37 (step assess-return): The system shall refuse a Return whose fields break their declared types or required values.
+CAPMAP-AC-38 (step ship): The system shall refuse a Shipment whose fields break their declared types or required values.
+CAPMAP-AC-39 (step pick-pack): The system shall refuse a StockItem whose fields break their declared types or required values.
+CAPMAP-AC-40 (step collect-payment): When an Invoice moves from issued to paid, the system shall require Payment records linked by invoice_id whose amount total at least its amount.

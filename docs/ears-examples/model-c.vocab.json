@@ -1,0 +1,560 @@
+{
+ "capabilities": [
+  "Order Management",
+  "Billing and Payment",
+  "Returns Handling"
+ ],
+ "genome_version": "1.0",
+ "language": "go",
+ "model_version": "4261fb475b91fe9765320054fa8364fe86ed3b0929bb6a842c191da024a3f3f4",
+ "modules": {
+  "billing_and_payment": {
+   "description": "Billing and Payment (from capmap, confirmed)",
+   "entities": {
+    "Invoice": {
+     "description": "Invoice (business object, confirmed in capmap)",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "due_on": {
+       "required": true,
+       "type": "date"
+      },
+      "invoice_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "issued_on": {
+       "required": true,
+       "type": "date"
+      },
+      "order_id": {
+       "foreign_key": "Order.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "issued",
+        "paid"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Payment": {
+     "description": "Payment (business object, confirmed in capmap)",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "invoice_id": {
+       "foreign_key": "Invoice.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "method": {
+       "enum_values": [
+        "card",
+        "bank_transfer",
+        "cash"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "received_on": {
+       "required": true,
+       "type": "date"
+      }
+     }
+    }
+   }
+  },
+  "order_management": {
+   "description": "Order Management (from capmap, confirmed)",
+   "entities": {
+    "Order": {
+     "description": "Order (business object, confirmed in capmap)",
+     "fields": {
+      "customer_email": {
+       "required": true,
+       "type": "string"
+      },
+      "customer_name": {
+       "required": true,
+       "type": "string"
+      },
+      "notes": {
+       "required": false,
+       "type": "text"
+      },
+      "order_date": {
+       "required": true,
+       "type": "date"
+      },
+      "order_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "captured",
+        "confirmed",
+        "shipped"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "total_amount": {
+       "required": true,
+       "type": "decimal"
+      }
+     }
+    },
+    "Shipment": {
+     "description": "Shipment (business object, confirmed in capmap)",
+     "fields": {
+      "carrier": {
+       "required": true,
+       "type": "string"
+      },
+      "order_id": {
+       "foreign_key": "Order.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "shipped_on": {
+       "required": false,
+       "type": "date"
+      },
+      "tracking_number": {
+       "identifier": true,
+       "required": false,
+       "type": "string"
+      }
+     }
+    },
+    "StockItem": {
+     "description": "Stock Item (business object, confirmed in capmap)",
+     "fields": {
+      "name": {
+       "required": true,
+       "type": "string"
+      },
+      "quantity_on_hand": {
+       "required": true,
+       "type": "integer"
+      },
+      "sku": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "unit_price": {
+       "required": true,
+       "type": "decimal"
+      }
+     }
+    }
+   }
+  },
+  "returns_handling": {
+   "description": "Returns Handling (from capmap, confirmed)",
+   "entities": {
+    "Return": {
+     "description": "Return (business object, confirmed in capmap)",
+     "fields": {
+      "order_id": {
+       "foreign_key": "Order.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "reason": {
+       "required": true,
+       "type": "text"
+      },
+      "received_on": {
+       "required": true,
+       "type": "date"
+      },
+      "refund_amount": {
+       "required": false,
+       "type": "decimal"
+      },
+      "status": {
+       "enum_values": [
+        "assessed",
+        "refunded"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  }
+ },
+ "screens": [
+  {
+   "action": "capture_order_details",
+   "id": "screen.step.capture-order",
+   "name": "Capture Order Details",
+   "next": "screen.step.check-stock",
+   "position": 1,
+   "process": "Take Customer Order",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.sales-clerk",
+     "name": "Sales Clerk",
+     "slug": "sales_clerk"
+    }
+   ],
+   "step": "step.capture-order",
+   "writes": [
+    "Order"
+   ]
+  },
+  {
+   "action": "check_stock_availability",
+   "id": "screen.step.check-stock",
+   "name": "Check Stock Availability",
+   "next": "screen.step.confirm-order",
+   "position": 2,
+   "process": "Take Customer Order",
+   "reads": [
+    "Order",
+    "StockItem"
+   ],
+   "requires": [
+    {
+     "entity": "Order",
+     "in": [
+      "captured",
+      "confirmed",
+      "shipped"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.warehouse-officer",
+     "name": "Warehouse Officer",
+     "slug": "warehouse_officer"
+    }
+   ],
+   "step": "step.check-stock",
+   "writes": null
+  },
+  {
+   "action": "confirm_order_to_customer",
+   "id": "screen.step.confirm-order",
+   "name": "Confirm Order to Customer",
+   "next": "",
+   "position": 3,
+   "process": "Take Customer Order",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Order",
+     "in": [
+      "captured"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.sales-clerk",
+     "name": "Sales Clerk",
+     "slug": "sales_clerk"
+    }
+   ],
+   "step": "step.confirm-order",
+   "writes": [
+    "Order"
+   ]
+  },
+  {
+   "action": "pick_and_pack_items",
+   "id": "screen.step.pick-pack",
+   "name": "Pick and Pack Items",
+   "next": "screen.step.ship",
+   "position": 4,
+   "process": "Fulfil Order",
+   "reads": [
+    "Order"
+   ],
+   "requires": [
+    {
+     "entity": "Order",
+     "in": [
+      "captured",
+      "confirmed",
+      "shipped"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.warehouse-officer",
+     "name": "Warehouse Officer",
+     "slug": "warehouse_officer"
+    }
+   ],
+   "step": "step.pick-pack",
+   "writes": [
+    "StockItem"
+   ]
+  },
+  {
+   "action": "ship_order",
+   "id": "screen.step.ship",
+   "name": "Ship Order",
+   "next": "",
+   "position": 5,
+   "process": "Fulfil Order",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Order",
+     "in": [
+      "confirmed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.warehouse-officer",
+     "name": "Warehouse Officer",
+     "slug": "warehouse_officer"
+    }
+   ],
+   "step": "step.ship",
+   "writes": [
+    "Order",
+    "Shipment"
+   ]
+  },
+  {
+   "action": "raise_invoice",
+   "id": "screen.step.raise-invoice",
+   "name": "Raise Invoice",
+   "next": "screen.step.collect-payment",
+   "position": 6,
+   "process": "Invoice Customer",
+   "reads": [
+    "Order"
+   ],
+   "requires": [
+    {
+     "entity": "Order",
+     "in": [
+      "shipped"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.accounts-officer",
+     "name": "Accounts Officer",
+     "slug": "accounts_officer"
+    }
+   ],
+   "step": "step.raise-invoice",
+   "writes": [
+    "Invoice"
+   ]
+  },
+  {
+   "action": "collect_payment",
+   "id": "screen.step.collect-payment",
+   "name": "Collect Payment",
+   "next": "",
+   "position": 7,
+   "process": "Invoice Customer",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Invoice",
+     "in": [
+      "issued"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.accounts-officer",
+     "name": "Accounts Officer",
+     "slug": "accounts_officer"
+    }
+   ],
+   "step": "step.collect-payment",
+   "writes": [
+    "Invoice",
+    "Payment"
+   ]
+  },
+  {
+   "action": "assess_returned_item",
+   "id": "screen.step.assess-return",
+   "name": "Assess Returned Item",
+   "next": "screen.step.issue-refund",
+   "position": 8,
+   "process": "Handle Return",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.warehouse-officer",
+     "name": "Warehouse Officer",
+     "slug": "warehouse_officer"
+    }
+   ],
+   "step": "step.assess-return",
+   "writes": [
+    "Return",
+    "StockItem"
+   ]
+  },
+  {
+   "action": "issue_refund",
+   "id": "screen.step.issue-refund",
+   "name": "Issue Refund",
+   "next": "",
+   "position": 9,
+   "process": "Handle Return",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Return",
+     "in": [
+      "assessed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.accounts-officer",
+     "name": "Accounts Officer",
+     "slug": "accounts_officer"
+    }
+   ],
+   "step": "step.issue-refund",
+   "writes": [
+    "Return",
+    "Payment"
+   ]
+  }
+ ],
+ "settlement_rules": [
+  {
+   "by": "Payment",
+   "covers": "amount",
+   "entity": "Invoice",
+   "sum": "amount",
+   "to": "paid",
+   "via": "invoice_id"
+  }
+ ],
+ "solution_name": "Spare Parts Order to Cash",
+ "solution_slug": "spare_parts_order_to_cash",
+ "state_machines": [
+  {
+   "entity": "Order",
+   "states": [
+    "captured",
+    "confirmed",
+    "shipped"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "captured",
+     "to": "confirmed",
+     "trigger": "confirm_order_to_customer"
+    },
+    {
+     "from": "confirmed",
+     "to": "shipped",
+     "trigger": "ship_order"
+    }
+   ]
+  },
+  {
+   "entity": "Invoice",
+   "states": [
+    "issued",
+    "paid"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "issued",
+     "to": "paid",
+     "trigger": "collect_payment"
+    }
+   ]
+  },
+  {
+   "entity": "Return",
+   "states": [
+    "assessed",
+    "refunded"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "assessed",
+     "to": "refunded",
+     "trigger": "issue_refund"
+    }
+   ]
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Invoice",
+   "fk": "order_id",
+   "in": [
+    "shipped"
+   ],
+   "sets_status": "issued",
+   "target": "Order"
+  }
+ ],
+ "step_actions": [
+  {
+   "action": "check_stock_availability",
+   "entity": "Order",
+   "label": "Check Stock Availability",
+   "requires_in": [
+    "captured",
+    "confirmed",
+    "shipped"
+   ]
+  },
+  {
+   "action": "pick_and_pack_items",
+   "entity": "Order",
+   "label": "Pick and Pack Items",
+   "requires_in": [
+    "captured",
+    "confirmed",
+    "shipped"
+   ]
+  }
+ ],
+ "workflows": [
+  "Take Customer Order",
+  "Fulfil Order",
+  "Invoice Customer",
+  "Handle Return"
+ ]
+}

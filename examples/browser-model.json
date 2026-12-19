@@ -1,0 +1,1655 @@
+{
+ "acceptance_criteria": [
+  {
+   "description": "A new agent session MUST start as 'started'.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-01",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "started"
+  },
+  {
+   "description": "A new allowed domain MUST start as 'proposed'.",
+   "entity": "AllowedDomain",
+   "id": "BRW-AC-02",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "proposed"
+  },
+  {
+   "description": "A new tab MUST start as 'opened'.",
+   "entity": "Tab",
+   "id": "BRW-AC-03",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "opened"
+  },
+  {
+   "description": "A new page action MUST start as 'done'.",
+   "entity": "PageAction",
+   "id": "BRW-AC-04",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "done"
+  },
+  {
+   "description": "A new form submission MUST start as 'sent'.",
+   "entity": "Submission",
+   "id": "BRW-AC-05",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "sent"
+  },
+  {
+   "description": "A new download MUST start as 'requested'.",
+   "entity": "Download",
+   "id": "BRW-AC-06",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "requested"
+  },
+  {
+   "description": "A new file open MUST start as 'opened'.",
+   "entity": "FileOpen",
+   "id": "BRW-AC-07",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "opened"
+  },
+  {
+   "description": "A new purchase MUST start as 'drafted'.",
+   "entity": "Purchase",
+   "id": "BRW-AC-08",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "drafted"
+  },
+  {
+   "description": "A agent session MAY move from 'started' to 'authorised' only through its step.",
+   "entity": "AgentSession",
+   "from": "started",
+   "id": "BRW-AC-09",
+   "kind": "transition",
+   "source": "test",
+   "to": "authorised"
+  },
+  {
+   "description": "A agent session MAY move from 'authorised' to 'ended' only through its step.",
+   "entity": "AgentSession",
+   "from": "authorised",
+   "id": "BRW-AC-10",
+   "kind": "transition",
+   "source": "test",
+   "to": "ended"
+  },
+  {
+   "description": "A allowed domain MAY move from 'proposed' to 'approved' only through its step.",
+   "entity": "AllowedDomain",
+   "from": "proposed",
+   "id": "BRW-AC-11",
+   "kind": "transition",
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "A tab MAY move from 'opened' to 'loaded' only through its step.",
+   "entity": "Tab",
+   "from": "opened",
+   "id": "BRW-AC-12",
+   "kind": "transition",
+   "source": "test",
+   "to": "loaded"
+  },
+  {
+   "description": "A tab MAY move from 'loaded' to 'closed' only through its step.",
+   "entity": "Tab",
+   "from": "loaded",
+   "id": "BRW-AC-13",
+   "kind": "transition",
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "A download MAY move from 'requested' to 'scanned' only through its step.",
+   "entity": "Download",
+   "from": "requested",
+   "id": "BRW-AC-14",
+   "kind": "transition",
+   "source": "test",
+   "to": "scanned"
+  },
+  {
+   "description": "A download MAY move from 'scanned' to 'allowed' only through its step.",
+   "entity": "Download",
+   "from": "scanned",
+   "id": "BRW-AC-15",
+   "kind": "transition",
+   "source": "test",
+   "to": "allowed"
+  },
+  {
+   "description": "A purchase MAY move from 'drafted' to 'confirmed' only through its step.",
+   "entity": "Purchase",
+   "from": "drafted",
+   "id": "BRW-AC-16",
+   "kind": "transition",
+   "source": "test",
+   "to": "confirmed"
+  },
+  {
+   "description": "A tab MUST NOT be created until its agent session has been approved by a supervisor.",
+   "entity": "Tab",
+   "fk": "session_id",
+   "id": "BRW-AC-17",
+   "in": [
+    "authorised"
+   ],
+   "kind": "precondition",
+   "sets_status": "opened",
+   "source": "test",
+   "target": "AgentSession"
+  },
+  {
+   "description": "A page action MUST NOT be created until the page has finished loading.",
+   "entity": "PageAction",
+   "fk": "tab_id",
+   "id": "BRW-AC-18",
+   "in": [
+    "loaded"
+   ],
+   "kind": "precondition",
+   "sets_status": "done",
+   "source": "test",
+   "target": "Tab"
+  },
+  {
+   "description": "A form submission MUST NOT be created until an admin has approved the domain.",
+   "entity": "Submission",
+   "fk": "domain_id",
+   "id": "BRW-AC-19",
+   "in": [
+    "approved"
+   ],
+   "kind": "precondition",
+   "sets_status": "sent",
+   "source": "test",
+   "target": "AllowedDomain"
+  },
+  {
+   "description": "A file open MUST NOT be created until the download has been scanned and allowed.",
+   "entity": "FileOpen",
+   "fk": "download_id",
+   "id": "BRW-AC-20",
+   "in": [
+    "allowed"
+   ],
+   "kind": "precondition",
+   "sets_status": "opened",
+   "source": "test",
+   "target": "Download"
+  },
+  {
+   "description": "Only agent MAY create a agent session.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-21",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a allowed domain.",
+   "entity": "AllowedDomain",
+   "id": "BRW-AC-22",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a tab.",
+   "entity": "Tab",
+   "id": "BRW-AC-23",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a page action.",
+   "entity": "PageAction",
+   "id": "BRW-AC-24",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a form submission.",
+   "entity": "Submission",
+   "id": "BRW-AC-25",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a download.",
+   "entity": "Download",
+   "id": "BRW-AC-26",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a file open.",
+   "entity": "FileOpen",
+   "id": "BRW-AC-27",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only agent MAY create a purchase.",
+   "entity": "Purchase",
+   "id": "BRW-AC-28",
+   "kind": "role_create",
+   "roles": [
+    "agent"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "Only supervisor MAY move a agent session from 'started' to 'authorised'.",
+   "entity": "AgentSession",
+   "from": "started",
+   "id": "BRW-AC-29",
+   "kind": "role_transition",
+   "roles": [
+    "supervisor"
+   ],
+   "source": "test",
+   "to": "authorised"
+  },
+  {
+   "description": "Only supervisor MAY move a agent session from 'authorised' to 'ended'.",
+   "entity": "AgentSession",
+   "from": "authorised",
+   "id": "BRW-AC-30",
+   "kind": "role_transition",
+   "roles": [
+    "supervisor"
+   ],
+   "source": "test",
+   "to": "ended"
+  },
+  {
+   "description": "Only admin MAY move a allowed domain from 'proposed' to 'approved'.",
+   "entity": "AllowedDomain",
+   "from": "proposed",
+   "id": "BRW-AC-31",
+   "kind": "role_transition",
+   "roles": [
+    "admin"
+   ],
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "Only browser MAY move a tab from 'opened' to 'loaded'.",
+   "entity": "Tab",
+   "from": "opened",
+   "id": "BRW-AC-32",
+   "kind": "role_transition",
+   "roles": [
+    "browser"
+   ],
+   "source": "test",
+   "to": "loaded"
+  },
+  {
+   "description": "Only agent MAY move a tab from 'loaded' to 'closed'.",
+   "entity": "Tab",
+   "from": "loaded",
+   "id": "BRW-AC-33",
+   "kind": "role_transition",
+   "roles": [
+    "agent"
+   ],
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "Only scanner MAY move a download from 'requested' to 'scanned'.",
+   "entity": "Download",
+   "from": "requested",
+   "id": "BRW-AC-34",
+   "kind": "role_transition",
+   "roles": [
+    "scanner"
+   ],
+   "source": "test",
+   "to": "scanned"
+  },
+  {
+   "description": "Only scanner MAY move a download from 'scanned' to 'allowed'.",
+   "entity": "Download",
+   "from": "scanned",
+   "id": "BRW-AC-35",
+   "kind": "role_transition",
+   "roles": [
+    "scanner"
+   ],
+   "source": "test",
+   "to": "allowed"
+  },
+  {
+   "description": "Only agent MAY move a purchase from 'drafted' to 'confirmed'.",
+   "entity": "Purchase",
+   "from": "drafted",
+   "id": "BRW-AC-36",
+   "kind": "role_transition",
+   "roles": [
+    "agent"
+   ],
+   "source": "test",
+   "to": "confirmed"
+  },
+  {
+   "description": "A agent session MUST NOT be created directly in a later state.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-37",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A allowed domain MUST NOT be created directly in a later state.",
+   "entity": "AllowedDomain",
+   "id": "BRW-AC-38",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A tab MUST NOT be created directly in a later state.",
+   "entity": "Tab",
+   "id": "BRW-AC-39",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A page action MUST NOT be created directly in a later state.",
+   "entity": "PageAction",
+   "id": "BRW-AC-40",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A form submission MUST NOT be created directly in a later state.",
+   "entity": "Submission",
+   "id": "BRW-AC-41",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A download MUST NOT be created directly in a later state.",
+   "entity": "Download",
+   "id": "BRW-AC-42",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A file open MUST NOT be created directly in a later state.",
+   "entity": "FileOpen",
+   "id": "BRW-AC-43",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A purchase MUST NOT be created directly in a later state.",
+   "entity": "Purchase",
+   "id": "BRW-AC-44",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "A agent session MUST NOT be moved to a state except through its steps.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-45",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "A allowed domain MUST NOT be moved to a state except through its steps.",
+   "entity": "AllowedDomain",
+   "id": "BRW-AC-46",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "A tab MUST NOT be moved to a state except through its steps.",
+   "entity": "Tab",
+   "id": "BRW-AC-47",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "A download MUST NOT be moved to a state except through its steps.",
+   "entity": "Download",
+   "id": "BRW-AC-48",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "A purchase MUST NOT be moved to a state except through its steps.",
+   "entity": "Purchase",
+   "id": "BRW-AC-49",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "A tab MUST NOT be created until its agent session has been approved by a supervisor.",
+   "entity": "Tab",
+   "id": "BRW-AC-50",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "A page action MUST NOT be created until the page has finished loading.",
+   "entity": "PageAction",
+   "id": "BRW-AC-51",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "A form submission MUST NOT be created until an admin has approved the domain.",
+   "entity": "Submission",
+   "id": "BRW-AC-52",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "A file open MUST NOT be created until the download has been scanned and allowed.",
+   "entity": "FileOpen",
+   "id": "BRW-AC-53",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "Each agent session session_ref MUST be unique.",
+   "entity": "AgentSession",
+   "field": "session_ref",
+   "id": "BRW-AC-54",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "Each allowed domain domain MUST be unique.",
+   "entity": "AllowedDomain",
+   "field": "domain",
+   "id": "BRW-AC-55",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "Each purchase order_ref MUST be unique.",
+   "entity": "Purchase",
+   "field": "order_ref",
+   "id": "BRW-AC-56",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "A agent session MUST have every required field, with valid values.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-57",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A allowed domain MUST have every required field, with valid values.",
+   "entity": "AllowedDomain",
+   "id": "BRW-AC-58",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A tab MUST have every required field, with valid values.",
+   "entity": "Tab",
+   "id": "BRW-AC-59",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A page action MUST have every required field, with valid values.",
+   "entity": "PageAction",
+   "id": "BRW-AC-60",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A form submission MUST have every required field, with valid values.",
+   "entity": "Submission",
+   "id": "BRW-AC-61",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A download MUST have every required field, with valid values.",
+   "entity": "Download",
+   "id": "BRW-AC-62",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A file open MUST have every required field, with valid values.",
+   "entity": "FileOpen",
+   "id": "BRW-AC-63",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A purchase MUST have every required field, with valid values.",
+   "entity": "Purchase",
+   "id": "BRW-AC-64",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "A page action cost MUST be between 1 and 5.",
+   "entity": "PageAction",
+   "field": "cost",
+   "id": "BRW-AC-65",
+   "kind": "range",
+   "max": "5",
+   "min": "1",
+   "source": "test"
+  },
+  {
+   "description": "A download size_kb MUST be between 1 and 512000.",
+   "entity": "Download",
+   "field": "size_kb",
+   "id": "BRW-AC-66",
+   "kind": "range",
+   "max": "512000",
+   "min": "1",
+   "source": "test"
+  },
+  {
+   "description": "A purchase amount MUST be between 0.01 and any amount.",
+   "entity": "Purchase",
+   "field": "amount",
+   "id": "BRW-AC-67",
+   "kind": "range",
+   "max": null,
+   "min": "0.01",
+   "source": "test"
+  },
+  {
+   "at": "create:PageAction",
+   "description": "An agent MUST NOT type into a password field; such an action is refused.",
+   "entity": "PageAction",
+   "id": "BRW-AC-68",
+   "kind": "condition",
+   "source": "step.act_on_page",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "new",
+      "action_kind"
+     ],
+     "type"
+    ],
+    [
+     "==",
+     [
+      "new",
+      "target_kind"
+     ],
+     "password"
+    ]
+   ]
+  },
+  {
+   "at": "create:PageAction",
+   "description": "One agent MUST NOT spend more than 100 action points a day; an action that would exceed it is refused.",
+   "entity": "PageAction",
+   "id": "BRW-AC-69",
+   "kind": "condition",
+   "source": "step.act_on_page",
+   "when": [
+    "and",
+    [
+     "not",
+     [
+      "is_none",
+      [
+       "actor",
+       "id"
+      ]
+     ]
+    ],
+    [
+     ">",
+     [
+      "+",
+      [
+       "sum_created",
+       "PageAction",
+       "cost",
+       [
+        "actor",
+        "id"
+       ],
+       [
+        "now"
+       ]
+      ],
+      [
+       "num",
+       [
+        "new",
+        "cost"
+       ]
+      ]
+     ],
+     [
+      "num",
+      [
+       "lit",
+       "100"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "move_core",
+   "description": "Whoever drafted a purchase MUST NOT confirm it; a confirmation by the drafter is refused.",
+   "entity": "Purchase",
+   "id": "BRW-AC-70",
+   "kind": "condition",
+   "source": "step.confirm_purchase",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "entity"
+     ],
+     "Purchase"
+    ],
+    [
+     "==",
+     [
+      "to"
+     ],
+     "confirmed"
+    ],
+    [
+     "not",
+     [
+      "is_none",
+      [
+       "actor",
+       "id"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "who_did",
+      "create"
+     ],
+     [
+      "actor",
+      "id"
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "move_core",
+   "description": "A purchase MUST NOT be confirmed more than 1 day after it was drafted; a stale confirmation is refused.",
+   "entity": "Purchase",
+   "id": "BRW-AC-71",
+   "kind": "condition",
+   "source": "step.confirm_purchase",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "entity"
+     ],
+     "Purchase"
+    ],
+    [
+     "==",
+     [
+      "to"
+     ],
+     "confirmed"
+    ],
+    [
+     ">",
+     [
+      "days",
+      [
+       "when_did",
+       "create"
+      ],
+      [
+       "now"
+      ]
+     ],
+     1
+    ]
+   ]
+  },
+  {
+   "at": "create:Purchase",
+   "description": "A purchase amount MUST NOT be above its limit_amount; such a purchase is refused.",
+   "entity": "Purchase",
+   "id": "BRW-AC-72",
+   "kind": "condition",
+   "source": "step.draft_purchase",
+   "when": [
+    ">",
+    [
+     "new",
+     "amount"
+    ],
+    [
+     "new",
+     "limit_amount"
+    ]
+   ]
+  },
+  {
+   "at": "read:Tab",
+   "description": "An agent MAY read a Tab but MUST NOT see its cookies; they are left out of what is returned.",
+   "entity": "Tab",
+   "hide": [
+    "cookies"
+   ],
+   "id": "BRW-AC-73",
+   "kind": "condition",
+   "source": "step.open_tab",
+   "when": [
+    "in",
+    [
+     "actor",
+     "role"
+    ],
+    [
+     "lit",
+     [
+      "agent"
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "sweep:AgentSession",
+   "description": "An agent session MUST NOT stay authorised for more than 1 day; the daily sweep raises an alarm for each one that does.",
+   "entity": "AgentSession",
+   "id": "BRW-AC-74",
+   "kind": "condition",
+   "source": "step.end_session",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "rec",
+      "status"
+     ],
+     "authorised"
+    ],
+    [
+     ">",
+     [
+      "days",
+      [
+       "when_did",
+       "create"
+      ],
+      [
+       "now"
+      ]
+     ],
+     1
+    ]
+   ]
+  }
+ ],
+ "capabilities": [],
+ "genome_version": "1.0",
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "browsing": {
+   "description": "test",
+   "entities": {
+    "Download": {
+     "description": "test",
+     "fields": {
+      "file_name": {
+       "required": true,
+       "type": "string"
+      },
+      "size_kb": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "requested",
+        "scanned",
+        "allowed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "FileOpen": {
+     "description": "test",
+     "fields": {
+      "download_id": {
+       "foreign_key": "Download.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "opened"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "PageAction": {
+     "description": "test",
+     "fields": {
+      "action_kind": {
+       "enum_values": [
+        "click",
+        "type",
+        "scroll"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "cost": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "done"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "tab_id": {
+       "foreign_key": "Tab.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "target_kind": {
+       "enum_values": [
+        "button",
+        "text",
+        "password"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Purchase": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "limit_amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "order_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "drafted",
+        "confirmed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Submission": {
+     "description": "test",
+     "fields": {
+      "domain_id": {
+       "foreign_key": "AllowedDomain.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "form_name": {
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "sent"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Tab": {
+     "description": "test",
+     "fields": {
+      "cookies": {
+       "required": false,
+       "type": "text"
+      },
+      "session_id": {
+       "foreign_key": "AgentSession.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "opened",
+        "loaded",
+        "closed"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "url": {
+       "required": true,
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "control": {
+   "description": "test",
+   "entities": {
+    "AgentSession": {
+     "description": "test",
+     "fields": {
+      "agent_name": {
+       "required": true,
+       "type": "string"
+      },
+      "session_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "started",
+        "authorised",
+        "ended"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "AllowedDomain": {
+     "description": "test",
+     "fields": {
+      "domain": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "proposed",
+        "approved"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  }
+ },
+ "observations": {
+  "PageAction.target_kind": [
+   [
+    "password",
+    "input[type=password]"
+   ],
+   [
+    "button",
+    "button, input[type=submit], input[type=button]"
+   ],
+   [
+    "text",
+    "input, textarea, [contenteditable=true]"
+   ]
+  ]
+ },
+ "screens": [
+  {
+   "action": "start_session",
+   "id": "screen.start_session",
+   "name": "Start Session",
+   "next": "",
+   "position": 0,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.start_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "authorise_session",
+   "id": "screen.authorise_session",
+   "name": "Authorise Session",
+   "next": "",
+   "position": 1,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "started"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.supervisor",
+     "name": "Supervisor",
+     "slug": "supervisor"
+    }
+   ],
+   "step": "step.authorise_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "end_session",
+   "id": "screen.end_session",
+   "name": "End Session",
+   "next": "",
+   "position": 2,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "authorised"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.supervisor",
+     "name": "Supervisor",
+     "slug": "supervisor"
+    }
+   ],
+   "step": "step.end_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "propose_domain",
+   "id": "screen.propose_domain",
+   "name": "Propose Domain",
+   "next": "",
+   "position": 3,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.propose_domain",
+   "writes": [
+    "AllowedDomain"
+   ]
+  },
+  {
+   "action": "approve_domain",
+   "id": "screen.approve_domain",
+   "name": "Approve Domain",
+   "next": "",
+   "position": 4,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AllowedDomain",
+     "in": [
+      "proposed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.admin",
+     "name": "Admin",
+     "slug": "admin"
+    }
+   ],
+   "step": "step.approve_domain",
+   "writes": [
+    "AllowedDomain"
+   ]
+  },
+  {
+   "action": "open_tab",
+   "id": "screen.open_tab",
+   "name": "Open Tab",
+   "next": "",
+   "position": 5,
+   "process": "Browser Control",
+   "reads": [
+    "AgentSession"
+   ],
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "authorised"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.open_tab",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "mark_loaded",
+   "id": "screen.mark_loaded",
+   "name": "Mark Loaded",
+   "next": "",
+   "position": 6,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "opened"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.browser",
+     "name": "Browser",
+     "slug": "browser"
+    }
+   ],
+   "step": "step.mark_loaded",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "close_tab",
+   "id": "screen.close_tab",
+   "name": "Close Tab",
+   "next": "",
+   "position": 7,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "loaded"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.close_tab",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "act_on_page",
+   "id": "screen.act_on_page",
+   "name": "Act On Page",
+   "next": "",
+   "position": 8,
+   "process": "Browser Control",
+   "reads": [
+    "Tab"
+   ],
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "loaded"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.act_on_page",
+   "writes": [
+    "PageAction"
+   ]
+  },
+  {
+   "action": "submit_form",
+   "id": "screen.submit_form",
+   "name": "Submit Form",
+   "next": "",
+   "position": 9,
+   "process": "Browser Control",
+   "reads": [
+    "AllowedDomain"
+   ],
+   "requires": [
+    {
+     "entity": "AllowedDomain",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.submit_form",
+   "writes": [
+    "Submission"
+   ]
+  },
+  {
+   "action": "request_download",
+   "id": "screen.request_download",
+   "name": "Request Download",
+   "next": "",
+   "position": 10,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.request_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "scan_download",
+   "id": "screen.scan_download",
+   "name": "Scan Download",
+   "next": "",
+   "position": 11,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "requested"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.scanner",
+     "name": "Scanner",
+     "slug": "scanner"
+    }
+   ],
+   "step": "step.scan_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "allow_download",
+   "id": "screen.allow_download",
+   "name": "Allow Download",
+   "next": "",
+   "position": 12,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "scanned"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.scanner",
+     "name": "Scanner",
+     "slug": "scanner"
+    }
+   ],
+   "step": "step.allow_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "open_file",
+   "id": "screen.open_file",
+   "name": "Open File",
+   "next": "",
+   "position": 13,
+   "process": "Browser Control",
+   "reads": [
+    "Download"
+   ],
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "allowed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.open_file",
+   "writes": [
+    "FileOpen"
+   ]
+  },
+  {
+   "action": "draft_purchase",
+   "id": "screen.draft_purchase",
+   "name": "Draft Purchase",
+   "next": "",
+   "position": 14,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.draft_purchase",
+   "writes": [
+    "Purchase"
+   ]
+  },
+  {
+   "action": "confirm_purchase",
+   "id": "screen.confirm_purchase",
+   "name": "Confirm Purchase",
+   "next": "",
+   "position": 15,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Purchase",
+     "in": [
+      "drafted"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.confirm_purchase",
+   "writes": [
+    "Purchase"
+   ]
+  }
+ ],
+ "settlement_rules": [],
+ "solution_name": "Browser control (TEST MODEL, not confirmed)",
+ "solution_slug": "browser-test",
+ "state_machines": [
+  {
+   "entity": "AgentSession",
+   "states": [
+    "started",
+    "authorised",
+    "ended"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "started",
+     "to": "authorised",
+     "trigger": "authorise_session"
+    },
+    {
+     "from": "authorised",
+     "to": "ended",
+     "trigger": "end_session"
+    }
+   ]
+  },
+  {
+   "entity": "AllowedDomain",
+   "states": [
+    "proposed",
+    "approved"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "proposed",
+     "to": "approved",
+     "trigger": "approve_domain"
+    }
+   ]
+  },
+  {
+   "entity": "Tab",
+   "states": [
+    "opened",
+    "loaded",
+    "closed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "opened",
+     "to": "loaded",
+     "trigger": "mark_loaded"
+    },
+    {
+     "from": "loaded",
+     "to": "closed",
+     "trigger": "close_tab"
+    }
+   ]
+  },
+  {
+   "entity": "PageAction",
+   "states": [
+    "done"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Submission",
+   "states": [
+    "sent"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Download",
+   "states": [
+    "requested",
+    "scanned",
+    "allowed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "requested",
+     "to": "scanned",
+     "trigger": "scan_download"
+    },
+    {
+     "from": "scanned",
+     "to": "allowed",
+     "trigger": "allow_download"
+    }
+   ]
+  },
+  {
+   "entity": "FileOpen",
+   "states": [
+    "opened"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Purchase",
+   "states": [
+    "drafted",
+    "confirmed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "drafted",
+     "to": "confirmed",
+     "trigger": "confirm_purchase"
+    }
+   ]
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Tab",
+   "fk": "session_id",
+   "in": [
+    "authorised"
+   ],
+   "sets_status": "opened",
+   "target": "AgentSession"
+  },
+  {
+   "entity": "PageAction",
+   "fk": "tab_id",
+   "in": [
+    "loaded"
+   ],
+   "sets_status": "done",
+   "target": "Tab"
+  },
+  {
+   "entity": "Submission",
+   "fk": "domain_id",
+   "in": [
+    "approved"
+   ],
+   "sets_status": "sent",
+   "target": "AllowedDomain"
+  },
+  {
+   "entity": "FileOpen",
+   "fk": "download_id",
+   "in": [
+    "allowed"
+   ],
+   "sets_status": "opened",
+   "target": "Download"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}

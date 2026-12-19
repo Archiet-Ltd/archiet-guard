@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "about": "Machine-readable map from the 17 NPR 7123.1 common technical processes to the work products they must produce, as read from the pinned sources. Phase 2 checks read this file; a product not listed here is never checked.",
+  "sources": {
+    "SE-HDBK": {
+      "title": "NASA Systems Engineering Handbook, NASA/SP-2016-6105 Rev2",
+      "file": "nasa_systems_engineering_handbook_SP-2016-6105-Rev2.pdf",
+      "sha256_in": "standards/nasa-se.SHA256SUMS",
+      "status": "guidance, not a directive (its Preface says so)"
+    },
+    "HDBK-1009A": {
+      "title": "NASA Systems Modeling Handbook for Systems Engineering, NASA-HDBK-1009A, 12 Mar 2025",
+      "file": "NASA-HDBK-1009A.pdf",
+      "sha256_in": "standards/nasa-se.SHA256SUMS",
+      "status": "OCE endorsed, NOT a NASA mandatory standard; covers processes 1, 2, 7, 8 only (its Table 4.1-1)"
+    },
+    "NPR-7123.1": {
+      "title": "NPR 7123.1 NASA Systems Engineering Processes and Requirements (cited by both handbooks; not fetched)",
+      "status": "the source of the 17 processes and of the review entrance/success criteria (its Appendix G); the handbooks cite it, this repo has not read it",
+      "read": false
+    }
+  },
+  "limits": [
+    "Each check proves a product is present, linked, current and signed off by a named person. It cannot prove the content is sound engineering.",
+    "Review entrance/success criteria are in NPR 7123.1 Appendix G tables, which this repo has not read; reviews are checked for existence, date, named approver and closed actions only.",
+    "SE-HDBK Appendix J (SEMP) and Appendix I (V&V plan) are outlines for documents; Guard checks the sections exist and are non-empty, not that they are adequate."
+  ],
+  "processes": [
+    {
+      "n": 1, "id": "P01", "name": "Stakeholder Expectations Definition", "group": "system_design", "in_hdbk_1009a": true,
+      "source": "SE-HDBK 4.1.1.3 Outputs; HDBK-1009A Table 4.1-1, 8.1, 9.1-9.3",
+      "products": [
+        {"id": "P01-STK", "name": "Stakeholder identification (customer and other key stakeholders)", "model_path": "nasa_se.stakeholders[]", "fields": ["id", "name", "role"], "source": "SE-HDBK 4.1.1.2.1; HDBK-1009A 8.1"},
+        {"id": "P01-EXP", "name": "Validated stakeholder expectations: needs, goals, objectives, with constraints and assumptions", "model_path": "nasa_se.expectations[]", "fields": ["id", "kind(need|goal|objective|constraint|assumption)", "text", "stakeholder"], "source": "SE-HDBK 4.1.1.3; HDBK-1009A 8.2"},
+        {"id": "P01-CON", "name": "Concept of Operations (scenarios/use cases, nominal and off-nominal)", "model_path": "nasa_se.conops", "fields": ["scenarios[]", "modes[]", "environment", "support_environment"], "source": "SE-HDBK 4.1.1.3 and Box 'ConOps vs Operations Concept'; HDBK-1009A 8.5-8.6, ConOps outline section 3-8"},
+        {"id": "P01-ENB", "name": "Enabling product support strategies (fabrication, test, deployment, operations, disposal)", "model_path": "nasa_se.enabling_strategies[]", "fields": ["id", "phase", "text"], "source": "SE-HDBK 4.1.1.3"},
+        {"id": "P01-MOE", "name": "Measures of Effectiveness, each traced to an expectation", "model_path": "nasa_se.moe[]", "fields": ["id", "text", "traces_to_expectation", "measure", "value", "unit"], "source": "SE-HDBK 4.1.1.3; HDBK-1009A 8.12, 9.3"}
+      ]
+    },
+    {
+      "n": 2, "id": "P02", "name": "Technical Requirements Definition", "group": "system_design", "in_hdbk_1009a": true,
+      "source": "SE-HDBK 4.2.1.3 Outputs, Table 4.2-2; HDBK-1009A 8.10-8.13",
+      "products": [
+        {"id": "P02-REQ", "name": "Validated technical requirements with metadata", "model_path": "nasa_se.requirement_metadata{<requirement id>}", "fields": ["id", "rationale", "traced_from", "owner", "verification_method(test|inspection|analysis|demonstration)", "verification_lead", "verification_level"], "source": "SE-HDBK Table 4.2-2 Requirements Metadata"},
+        {"id": "P02-MOP", "name": "Measures of Performance, each tied to an MOE or requirement", "model_path": "nasa_se.mop[]", "fields": ["id", "traces_to(moe|requirement|mop)", "measure", "bound", "value", "unit"], "source": "SE-HDBK 4.2.1.3; HDBK-1009A 8.12, 9.5", "reuses": "guardgen/kinds.py quality_errors"},
+        {"id": "P02-TPM", "name": "Technical Performance Measures with required value, current value and trend", "model_path": "nasa_se.tpm[]", "fields": ["id", "mop", "required", "current", "unit", "as_of"], "source": "SE-HDBK 4.2.1.3; HDBK-1009A 8.13, 9.6"}
+      ]
+    },
+    {
+      "n": 3, "id": "P03", "name": "Logical Decomposition", "group": "system_design", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 4.3.1.3 Outputs",
+      "products": [
+        {"id": "P03-LDM", "name": "Logical decomposition model (architecture structure, functions, behaviours)", "model_path": "parts{}, state_machines[], screens[].action (exist)", "fields": [], "source": "SE-HDBK 4.3.1.3"},
+        {"id": "P03-DRV", "name": "Derived technical requirements, each with its parent", "model_path": "nasa_se.requirement_metadata{}.traced_from", "fields": ["traced_from"], "source": "SE-HDBK 4.3.1.3"},
+        {"id": "P03-ALC", "name": "Every requirement allocated to the architecture", "model_path": "allocations[] (exists)", "fields": [], "source": "SE-HDBK 4.3.1.3"}
+      ]
+    },
+    {
+      "n": 4, "id": "P04", "name": "Design Solution Definition", "group": "system_design", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 4.4.1.3 Outputs",
+      "products": [
+        {"id": "P04-SPC", "name": "System specification (functional baseline)", "model_path": "nasa_se.design_solution.system_spec", "fields": ["ref", "baseline_id"], "source": "SE-HDBK 4.4.1.3"},
+        {"id": "P04-EXI", "name": "System external interface specifications", "model_path": "interfaces{} (exists) + ports[]", "fields": [], "source": "SE-HDBK 4.4.1.3"},
+        {"id": "P04-EPS", "name": "End-product specifications (build-to / code-to)", "model_path": "nasa_se.design_solution.end_product_specs[]", "fields": ["part", "ref"], "source": "SE-HDBK 4.4.1.3"},
+        {"id": "P04-ALT", "name": "Alternatives analysed and the selected solution recorded", "model_path": "nasa_se.decisions[] (see P17)", "fields": ["decision_ref"], "source": "SE-HDBK 4.4.1.2 activities"}
+      ]
+    },
+    {
+      "n": 5, "id": "P05", "name": "Product Implementation", "group": "product_realization", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 5.1.1.3 Outputs",
+      "products": [
+        {"id": "P05-EPV", "name": "End product for verification (each part built, bought or reused)", "model_path": "nasa_se.implementation[]", "fields": ["part", "method(make|buy|reuse)", "artifact_ref"], "source": "SE-HDBK 5.1.1.3"},
+        {"id": "P05-DOC", "name": "End product documents and manuals", "model_path": "nasa_se.implementation[].documents[]", "fields": ["ref"], "source": "SE-HDBK 5.1.1.3"}
+      ]
+    },
+    {
+      "n": 6, "id": "P06", "name": "Product Integration", "group": "product_realization", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 5.2.1.3 Outputs",
+      "products": [
+        {"id": "P06-INT", "name": "Integration strategy and sequence for the lower-level parts", "model_path": "nasa_se.integration", "fields": ["strategy", "sequence[]"], "source": "SE-HDBK 5.2.1.3"},
+        {"id": "P06-IFC", "name": "Interface management documentation: every port connected through a declared interface", "model_path": "ports[], interfaces{} (exist)", "fields": [], "source": "SE-HDBK 5.2.1.3"}
+      ]
+    },
+    {
+      "n": 7, "id": "P07", "name": "Product Verification", "group": "product_realization", "in_hdbk_1009a": true,
+      "source": "SE-HDBK 5.3.1.3 Outputs, Appendix D Table D-1, Appendix I; HDBK-1009A 8.14-8.17, 9.7",
+      "products": [
+        {"id": "P07-VRM", "name": "Requirements Verification Matrix: one row per requirement", "model_path": "nasa_se.vv_plan.verification[]", "fields": ["requirement", "success_criteria", "method", "facility", "phase", "acceptance_requirement(bool)", "preflight_acceptance(bool)", "performing_organization", "results"], "source": "SE-HDBK Table D-1"},
+        {"id": "P07-RES", "name": "Verification results with objective evidence per requirement", "model_path": "nasa_se.vv_results.verification[]", "fields": ["requirement", "outcome", "evidence_ref", "anomalies[]"], "source": "SE-HDBK 5.3.1.3"},
+        {"id": "P07-RPT", "name": "Verification report with bidirectional traceability and closure of discrepancy/nonconformance reports", "model_path": "generated report", "fields": [], "source": "SE-HDBK 5.3.1.3 completion criteria (1) objective evidence or waiver, (2) all DR/NCRs closed"}
+      ]
+    },
+    {
+      "n": 8, "id": "P08", "name": "Product Validation", "group": "product_realization", "in_hdbk_1009a": true,
+      "source": "SE-HDBK 5.4.1.3 Outputs, Appendix E Table E-1; HDBK-1009A 8.21-8.22, 9.7",
+      "products": [
+        {"id": "P08-VAL", "name": "Validation Requirements Matrix: one row per validated expectation/MOE", "model_path": "nasa_se.vv_plan.validation[]", "fields": ["id", "activity", "objective", "method", "facility", "phase", "performing_organization", "validates"], "source": "SE-HDBK Table E-1"},
+        {"id": "P08-RES", "name": "Validation results with objective evidence", "model_path": "nasa_se.vv_results.validation[]", "fields": ["validation", "outcome", "evidence_ref"], "source": "SE-HDBK 5.4.1.3"},
+        {"id": "P08-RPT", "name": "Validation report against stakeholder expectations", "model_path": "generated report", "fields": [], "source": "SE-HDBK 5.4.1.3 success criteria: not complete until all issues and actions are resolved"}
+      ]
+    },
+    {
+      "n": 9, "id": "P09", "name": "Product Transition", "group": "product_realization", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 5.5.1.3 Outputs",
+      "products": [
+        {"id": "P09-DEL", "name": "Delivered end product with applicable documentation and V&V results", "model_path": "nasa_se.transition", "fields": ["delivered_to", "form(integration|operational)", "documents[]", "manifest_ref"], "source": "SE-HDBK 5.5.1.3"}
+      ]
+    },
+    {
+      "n": 10, "id": "P10", "name": "Technical Planning", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.1.1.3 Outputs, Appendix I (V&V plan outline), Appendix J (SEMP outline); HDBK-1009A section 5 (modeling plan is a subset of the SEMP)",
+      "products": [
+        {"id": "P10-SEMP", "name": "SEMP with the Appendix J sections: 1 purpose/scope, 2 documents, 3 technical summary, 4 technical effort integration, 5 common technical processes, 6 technology insertion, 7 additional SE functions, 8 project plan integration, 9 compliance matrices", "model_path": "nasa_se.semp.sections{}", "fields": ["1","2","3","4","5","6","7","8","9"], "source": "SE-HDBK Appendix J"},
+        {"id": "P10-MPL", "name": "Modeling plan (products, roles, tools, conventions, model management)", "model_path": "nasa_se.semp.modeling_plan", "fields": ["products[]", "roles[]", "tools[]", "conventions", "model_management"], "source": "HDBK-1009A section 5"},
+        {"id": "P10-PLN", "name": "Other technical plans: V&V plan, CM plan, risk management plan, data management plan", "model_path": "nasa_se.plans{}", "fields": ["vv", "cm", "risk", "data"], "source": "SE-HDBK 6.1.1.3, 6.4.1.1, 6.5.1.1, 6.6.1.2.1"},
+        {"id": "P10-SCH", "name": "Technical schedule, resources and the planned review set", "model_path": "nasa_se.semp.schedule[]", "fields": ["milestone", "review", "date"], "source": "SE-HDBK 6.1.1.3 (cost estimates, schedules, resource needs)"},
+        {"id": "P10-DIR", "name": "Technical work directives (authorised work packages)", "model_path": "nasa_se.work_directives[]", "fields": ["id", "owner", "authorised_by"], "source": "SE-HDBK 6.1.1.3"}
+      ]
+    },
+    {
+      "n": 11, "id": "P11", "name": "Requirements Management", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.2.1.3 Outputs",
+      "products": [
+        {"id": "P11-BID", "name": "Bidirectional traceability: stakeholder expectation to requirement to verification, and back", "model_path": "generated report", "fields": [], "source": "SE-HDBK 6.2.1.3"},
+        {"id": "P11-CHG", "name": "Requirement change requests, each dispositioned with a named approver", "model_path": "nasa_se.change_requests[]", "fields": ["id", "target", "impact", "disposition(approved|rejected|open)", "approved_by", "date"], "source": "SE-HDBK 6.2.1.1, 6.2.1.3 Approved Changes"},
+        {"id": "P11-BSL", "name": "Requirements baselined and handed to configuration management", "model_path": "nasa_se.baselines[]", "fields": ["id", "kind", "items[]", "approved_by", "date"], "source": "SE-HDBK 6.2.1.3"}
+      ]
+    },
+    {
+      "n": 12, "id": "P12", "name": "Interface Management", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.3.1.3 Outputs",
+      "products": [
+        {"id": "P12-ICD", "name": "Interface control documentation (IRD/ICD/IDD/ICP): every interface has an owner and an approver", "model_path": "nasa_se.interface_control{<interface>}", "fields": ["document_kind", "owner", "approved_by"], "source": "SE-HDBK 6.3.1.3"},
+        {"id": "P12-CHG", "name": "Approved interface requirement changes (unanimous approval where shared)", "model_path": "nasa_se.change_requests[] with target an interface", "fields": ["approvals[]"], "source": "SE-HDBK 6.3.1.3"}
+      ]
+    },
+    {
+      "n": 13, "id": "P13", "name": "Technical Risk Management", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.4.1.3 Outputs; Figures 6.4-1 and 6.4-2 (risk as a set of risk triplets)",
+      "products": [
+        {"id": "P13-RSK", "name": "Risk register: scenario, likelihood, consequence, status", "model_path": "nasa_se.risks[]", "fields": ["id", "scenario", "likelihood", "consequence", "status(open|mitigating|closed|accepted)", "owner"], "source": "SE-HDBK 6.4 (risk triplets)"},
+        {"id": "P13-MIT", "name": "Mitigation or contingency action for every open risk, linked to a requirement or part", "model_path": "nasa_se.risks[].mitigation", "fields": ["action", "linked_to"], "source": "SE-HDBK 6.4.1.3"},
+        {"id": "P13-RPT", "name": "Technical risk report with residual risks", "model_path": "generated report", "fields": [], "source": "SE-HDBK 6.4.1.3"}
+      ]
+    },
+    {
+      "n": 14, "id": "P14", "name": "Configuration Management", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.5.1.3 Outputs; five elements: planning, identification, change management, status accounting, verification",
+      "products": [
+        {"id": "P14-CIL", "name": "List of configuration items under control (CSA report)", "model_path": "nasa_se.baselines[].items[]", "fields": ["path", "sha256"], "source": "SE-HDBK 6.5.1.3"},
+        {"id": "P14-BSL", "name": "Current baselines: confirmed model sha, generator sha, bound build", "model_path": "nasa_se.baselines[]", "fields": ["id", "kind", "approved_by", "date"], "source": "SE-HDBK 6.5.1.3; reuses tools/self_build.py binding"},
+        {"id": "P14-AUD", "name": "Configuration verification: baseline matches what is on disk now", "model_path": "generated report", "fields": [], "source": "SE-HDBK 6.5.1.2 element 5"}
+      ]
+    },
+    {
+      "n": 15, "id": "P15", "name": "Technical Data Management", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.6.1.3 Outputs, Data Collection Checklist",
+      "products": [
+        {"id": "P15-REG", "name": "Technical data register: form, storage location, exchange format, responsible person, access", "model_path": "nasa_se.technical_data[]", "fields": ["id", "form", "location", "exchange_format", "responsible", "access"], "source": "SE-HDBK 6.6.1.3"}
+      ]
+    },
+    {
+      "n": 16, "id": "P16", "name": "Technical Assessment", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.7.1.3 Outputs, Table 6.7-1",
+      "products": [
+        {"id": "P16-REV", "name": "Technical review records with date, result, named approver and actions", "model_path": "nasa_se.reviews[]", "fields": ["id", "kind", "date", "result(pass|conditional|fail)", "approved_by", "actions[]"], "source": "SE-HDBK Table 6.7-1; review kinds: MCR SRR MDR SDR PDR CDR PRR SIR TRR SAR ORR FRR PLAR CERR PFAR DR DRR, as listed in Table 6.7-1 and the glossary"},
+        {"id": "P16-ACT", "name": "Review actions all closed before the next phase", "model_path": "nasa_se.reviews[].actions[]", "fields": ["id", "status", "closed_on"], "source": "SE-HDBK 6.7.1.3"},
+        {"id": "P16-TPM", "name": "TPM trend assessed against required value", "model_path": "nasa_se.tpm[]", "fields": ["current", "required"], "source": "SE-HDBK 6.7.1.3 Assessment Results"}
+      ]
+    },
+    {
+      "n": 17, "id": "P17", "name": "Technical Decision Analysis", "group": "technical_management", "in_hdbk_1009a": false,
+      "source": "SE-HDBK 6.8.1.3 Outputs, Table 6.8-1 decision report",
+      "products": [
+        {"id": "P17-DEC", "name": "Decision report: context, decision needed, criteria, alternatives, evaluation, assumptions, recommendation, final decision with rationale, lessons", "model_path": "nasa_se.decisions[]", "fields": ["id", "context", "needed", "criteria[]", "alternatives[]", "evaluation", "assumptions", "recommendation", "decision", "rationale", "decided_by", "date"], "source": "SE-HDBK 6.8.1.3 and Table 6.8-1"}
+      ]
+    }
+  ],
+  "required_reviews": ["SRR", "PDR", "CDR", "SIR", "TRR", "SAR"],
+  "required_review_one_of": [["MDR", "SDR"]],
+  "review_tailoring": {
+    "decided": "2026-12-10",
+    "decided_by": "the AI agent (GitHub Copilot CLI), under the founder's delegation: \"I am a non-technical founder, you have my approval to decide things for me, so the tailoring decision is yours to make\"",
+    "required": "SRR, PDR, CDR, SIR, TRR, SAR, and one of MDR or SDR",
+    "not_required": {
+      "MCR": "mission concept: for Guard the concept is the founder's decision to build it, recorded as the stakeholder expectations",
+      "PRR": "production readiness: Guard is built once and reproduced from a model; the three identical builds check already covers repeatable production",
+      "ORR": "operational readiness: SAR covers acceptance; Guard is run by its users, not operated by NASA-style mission operations",
+      "FRR": "flight readiness: no flight",
+      "PLAR": "post-launch assessment: no launch",
+      "CERR": "critical events: none in a software generator",
+      "PFAR": "post-flight assessment: no flight",
+      "DR": "decommissioning: add it when Guard is retired",
+      "DRR": "disposal readiness: add it when Guard is retired"
+    },
+    "why": "These seven are the reviews that gate requirements, design, build, integration, test and acceptance for any product; the rest are specific to flight, launch, operations or disposal. This is an agent's decision, not NASA's: the founder can change required_reviews, and the founder (or a recorded person) must accept it in the SEMP before an external claim of NASA compliance is made."
+  },
+  "review_kinds": ["MCR", "SRR", "MDR", "SDR", "PDR", "CDR", "PRR", "SIR", "TRR", "SAR", "ORR", "FRR", "PLAR", "CERR", "PFAR", "DR", "DRR"],
+  "verification_methods": ["test", "inspection", "analysis", "demonstration"],
+  "requirement_metadata": ["id", "rationale", "traced_from", "owner", "verification_method", "verification_lead", "verification_level"],
+  "open_questions_for_owner": [
+    "NPR 7123.1 itself was not read; confirm the 17 process outputs against it (the handbooks restate them).",
+    "Review tailoring (see review_tailoring) was decided by the AI agent under the founder's delegation, not by NASA or a recorded person; record it in SEMP section 9 and have a recorded person accept it before claiming compliance externally."
+  ]
+}

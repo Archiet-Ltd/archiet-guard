@@ -1,0 +1,672 @@
+{
+ "capabilities": [],
+ "genome_version": "1.0",
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "buying": {
+   "description": "test",
+   "entities": {
+    "GoodsReceipt": {
+     "description": "test",
+     "fields": {
+      "po_id": {
+       "foreign_key": "PurchaseOrder.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "quantity": {
+       "required": true,
+       "type": "integer"
+      },
+      "received_on": {
+       "required": true,
+       "type": "date"
+      },
+      "status": {
+       "enum_values": [
+        "recorded"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "PurchaseOrder": {
+     "description": "test",
+     "fields": {
+      "ordered_on": {
+       "required": true,
+       "type": "date"
+      },
+      "po_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "requisition_id": {
+       "foreign_key": "Requisition.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "issued",
+        "received",
+        "closed"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "supplier_id": {
+       "foreign_key": "Supplier.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "total": {
+       "required": true,
+       "type": "decimal"
+      }
+     }
+    },
+    "Requisition": {
+     "description": "test",
+     "fields": {
+      "estimated_total": {
+       "required": true,
+       "type": "decimal"
+      },
+      "purpose": {
+       "required": false,
+       "type": "text"
+      },
+      "req_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "draft",
+        "approved",
+        "ordered"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Supplier": {
+     "description": "test",
+     "fields": {
+      "credit_limit": {
+       "required": true,
+       "type": "decimal"
+      },
+      "name": {
+       "required": true,
+       "type": "string"
+      },
+      "supplier_code": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "payables": {
+   "description": "test",
+   "entities": {
+    "Payment": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "invoice_id": {
+       "foreign_key": "SupplierInvoice.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "paid_on": {
+       "required": true,
+       "type": "date"
+      },
+      "status": {
+       "enum_values": [
+        "recorded"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "SupplierInvoice": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "invoice_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "po_id": {
+       "foreign_key": "PurchaseOrder.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "received",
+        "approved",
+        "paid"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  }
+ },
+ "refusal_precedence": {
+  "meaning": "When one request breaks several rules, the refusal names the rule whose kind comes first in this order.",
+  "order": [
+   "role_action",
+   "role_transition",
+   "role_create",
+   "step_precondition",
+   "initial_state",
+   "precondition",
+   "transition",
+   "state_api_move",
+   "settlement",
+   "field_rules",
+   "range",
+   "limit_by_link",
+   "state_api_create",
+   "state_api_precondition",
+   "identifier"
+  ],
+  "status": "PROPOSED - not confirmed by a person (research model)"
+ },
+ "screens": [
+  {
+   "action": "raise_requisition",
+   "id": "screen.raise_requisition",
+   "name": "Raise Requisition",
+   "next": "",
+   "position": 0,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.requester",
+     "name": "Requester",
+     "slug": "requester"
+    }
+   ],
+   "step": "step.raise_requisition",
+   "writes": [
+    "Requisition"
+   ]
+  },
+  {
+   "action": "approve_requisition",
+   "id": "screen.approve_requisition",
+   "name": "Approve Requisition",
+   "next": "",
+   "position": 1,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Requisition",
+     "in": [
+      "draft"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.budget_holder",
+     "name": "Budget Holder",
+     "slug": "budget_holder"
+    }
+   ],
+   "step": "step.approve_requisition",
+   "writes": [
+    "Requisition"
+   ]
+  },
+  {
+   "action": "issue_purchase_order",
+   "id": "screen.issue_purchase_order",
+   "name": "Issue Purchase Order",
+   "next": "",
+   "position": 2,
+   "process": "Procure To Pay",
+   "reads": [
+    "Requisition"
+   ],
+   "requires": [
+    {
+     "entity": "Requisition",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.buyer",
+     "name": "Buyer",
+     "slug": "buyer"
+    }
+   ],
+   "step": "step.issue_purchase_order",
+   "writes": [
+    "PurchaseOrder"
+   ]
+  },
+  {
+   "action": "mark_ordered",
+   "id": "screen.mark_ordered",
+   "name": "Mark Ordered",
+   "next": "",
+   "position": 3,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Requisition",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.buyer",
+     "name": "Buyer",
+     "slug": "buyer"
+    }
+   ],
+   "step": "step.mark_ordered",
+   "writes": [
+    "Requisition"
+   ]
+  },
+  {
+   "action": "check_order",
+   "id": "screen.check_order",
+   "name": "Check Order",
+   "next": "",
+   "position": 4,
+   "process": "Procure To Pay",
+   "reads": [
+    "PurchaseOrder"
+   ],
+   "requires": [
+    {
+     "entity": "PurchaseOrder",
+     "in": [
+      "issued",
+      "received"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.buyer",
+     "name": "Buyer",
+     "slug": "buyer"
+    }
+   ],
+   "step": "step.check_order",
+   "writes": null
+  },
+  {
+   "action": "record_receipt",
+   "id": "screen.record_receipt",
+   "name": "Record Receipt",
+   "next": "",
+   "position": 5,
+   "process": "Procure To Pay",
+   "reads": [
+    "PurchaseOrder"
+   ],
+   "requires": [
+    {
+     "entity": "PurchaseOrder",
+     "in": [
+      "issued"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.storekeeper",
+     "name": "Storekeeper",
+     "slug": "storekeeper"
+    }
+   ],
+   "step": "step.record_receipt",
+   "writes": [
+    "GoodsReceipt"
+   ]
+  },
+  {
+   "action": "confirm_receipt",
+   "id": "screen.confirm_receipt",
+   "name": "Confirm Receipt",
+   "next": "",
+   "position": 6,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "PurchaseOrder",
+     "in": [
+      "issued"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.storekeeper",
+     "name": "Storekeeper",
+     "slug": "storekeeper"
+    }
+   ],
+   "step": "step.confirm_receipt",
+   "writes": [
+    "PurchaseOrder"
+   ]
+  },
+  {
+   "action": "enter_invoice",
+   "id": "screen.enter_invoice",
+   "name": "Enter Invoice",
+   "next": "",
+   "position": 7,
+   "process": "Procure To Pay",
+   "reads": [
+    "PurchaseOrder"
+   ],
+   "requires": [
+    {
+     "entity": "PurchaseOrder",
+     "in": [
+      "received"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.payables_clerk",
+     "name": "Payables Clerk",
+     "slug": "payables_clerk"
+    }
+   ],
+   "step": "step.enter_invoice",
+   "writes": [
+    "SupplierInvoice"
+   ]
+  },
+  {
+   "action": "approve_invoice",
+   "id": "screen.approve_invoice",
+   "name": "Approve Invoice",
+   "next": "",
+   "position": 8,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "SupplierInvoice",
+     "in": [
+      "received"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.payables_manager",
+     "name": "Payables Manager",
+     "slug": "payables_manager"
+    }
+   ],
+   "step": "step.approve_invoice",
+   "writes": [
+    "SupplierInvoice"
+   ]
+  },
+  {
+   "action": "record_payment",
+   "id": "screen.record_payment",
+   "name": "Record Payment",
+   "next": "",
+   "position": 9,
+   "process": "Procure To Pay",
+   "reads": [
+    "SupplierInvoice"
+   ],
+   "requires": [
+    {
+     "entity": "SupplierInvoice",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.treasurer",
+     "name": "Treasurer",
+     "slug": "treasurer"
+    }
+   ],
+   "step": "step.record_payment",
+   "writes": [
+    "Payment"
+   ]
+  },
+  {
+   "action": "pay_invoice",
+   "id": "screen.pay_invoice",
+   "name": "Pay Invoice",
+   "next": "",
+   "position": 10,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "SupplierInvoice",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.treasurer",
+     "name": "Treasurer",
+     "slug": "treasurer"
+    }
+   ],
+   "step": "step.pay_invoice",
+   "writes": [
+    "SupplierInvoice"
+   ]
+  },
+  {
+   "action": "close_order",
+   "id": "screen.close_order",
+   "name": "Close Order",
+   "next": "",
+   "position": 11,
+   "process": "Procure To Pay",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "PurchaseOrder",
+     "in": [
+      "received"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.buyer",
+     "name": "Buyer",
+     "slug": "buyer"
+    }
+   ],
+   "step": "step.close_order",
+   "writes": [
+    "PurchaseOrder"
+   ]
+  }
+ ],
+ "settlement_rules": [
+  {
+   "by": "Payment",
+   "covers": "amount",
+   "entity": "SupplierInvoice",
+   "sum": "amount",
+   "to": "paid",
+   "via": "invoice_id"
+  }
+ ],
+ "solution_name": "Procurement (TEST MODEL, not confirmed)",
+ "solution_slug": "proc-test",
+ "state_machines": [
+  {
+   "entity": "Requisition",
+   "states": [
+    "draft",
+    "approved",
+    "ordered"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "draft",
+     "to": "approved",
+     "trigger": "approve_requisition"
+    },
+    {
+     "from": "approved",
+     "to": "ordered",
+     "trigger": "mark_ordered"
+    }
+   ]
+  },
+  {
+   "entity": "PurchaseOrder",
+   "states": [
+    "issued",
+    "received",
+    "closed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "issued",
+     "to": "received",
+     "trigger": "confirm_receipt"
+    },
+    {
+     "from": "received",
+     "to": "closed",
+     "trigger": "close_order"
+    }
+   ]
+  },
+  {
+   "entity": "GoodsReceipt",
+   "states": [
+    "recorded"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "SupplierInvoice",
+   "states": [
+    "received",
+    "approved",
+    "paid"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "received",
+     "to": "approved",
+     "trigger": "approve_invoice"
+    },
+    {
+     "from": "approved",
+     "to": "paid",
+     "trigger": "pay_invoice"
+    }
+   ]
+  },
+  {
+   "entity": "Payment",
+   "states": [
+    "recorded"
+   ],
+   "status_field": "status",
+   "transitions": []
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "PurchaseOrder",
+   "fk": "requisition_id",
+   "in": [
+    "approved"
+   ],
+   "sets_status": "issued",
+   "target": "Requisition"
+  },
+  {
+   "entity": "GoodsReceipt",
+   "fk": "po_id",
+   "in": [
+    "issued"
+   ],
+   "sets_status": "recorded",
+   "target": "PurchaseOrder"
+  },
+  {
+   "entity": "SupplierInvoice",
+   "fk": "po_id",
+   "in": [
+    "received"
+   ],
+   "sets_status": "received",
+   "target": "PurchaseOrder"
+  },
+  {
+   "entity": "Payment",
+   "fk": "invoice_id",
+   "in": [
+    "approved"
+   ],
+   "sets_status": "recorded",
+   "target": "SupplierInvoice"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}

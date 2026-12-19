@@ -1,0 +1,31 @@
+# dq-model.json: every rule as a sentence (written by sentences/ears2.py; parse back with ears2.py parse)
+Roles used only by rules: underwriter.
+CLAIMS-AC-01 (source test): When a Claim is created, the system shall set its status to submitted. Says: "initial_state rule (test model)".
+CLAIMS-AC-02 (source test): When a Payout is created, the system shall set its status to recorded. Says: "initial_state rule (test model)".
+CLAIMS-AC-03 (source test): The system shall allow a Claim to move from submitted to assessed. Says: "transition rule (test model)".
+CLAIMS-AC-04 (source test): The system shall allow a Claim to move from assessed to approved. Says: "transition rule (test model)".
+CLAIMS-AC-05 (source test): The system shall allow a Claim to move from approved to paid. Says: "transition rule (test model)".
+CLAIMS-AC-06 (source test): When check_policy is performed on a Claim, the system shall require its status to be submitted or assessed. Says: "step_precondition rule (test model)".
+CLAIMS-AC-07 (source test): When a Payout is created, the system shall require the Claim named by its claim_id to be approved, and shall set its status to recorded. Says: "precondition rule (test model)".
+CLAIMS-AC-08 (source test): Only underwriter shall create a Policy. Says: "role_create rule (test model)".
+CLAIMS-AC-09 (source test): Only claims_handler shall create a Claim. Says: "role_create rule (test model)".
+CLAIMS-AC-10 (source test): Only assessor shall create an Assessment. Says: "role_create rule (test model)".
+CLAIMS-AC-11 (source test): Only finance_officer shall create a Payout. Says: "role_create rule (test model)".
+CLAIMS-AC-12 (source test): Only assessor shall move a Claim from submitted to assessed. Says: "role_transition rule (test model)".
+CLAIMS-AC-13 (source test): Only claims_manager shall move a Claim from assessed to approved. Says: "role_transition rule (test model)".
+CLAIMS-AC-14 (source test): Only finance_officer shall move a Claim from approved to paid. Says: "role_transition rule (test model)".
+CLAIMS-AC-15 (source test): Only claims_handler shall perform check_policy on a Claim. Says: "role_action rule (test model)".
+CLAIMS-AC-16 (source test): When a Claim is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+CLAIMS-AC-17 (source test): When a Payout is created through the API, the system shall refuse any status other than its initial state. Says: "state_api_create rule (test model)".
+CLAIMS-AC-18 (source test): When a Claim is changed through the API, the system shall refuse any status change that is not an allowed move. Says: "state_api_move rule (test model)".
+CLAIMS-AC-19 (source test): When a Payout is created through the API, the system shall apply its creation precondition. Says: "state_api_precondition rule (test model)".
+CLAIMS-AC-20 (source test): The system shall refuse a Claim whose claim_number is already used. Says: "identifier rule (test model)".
+CLAIMS-AC-21 (source test): The system shall refuse a Policy whose policy_number is already used. Says: "identifier rule (test model)".
+CLAIMS-AC-22 (source test): The system shall refuse an Assessment whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+CLAIMS-AC-23 (source test): The system shall refuse a Claim whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+CLAIMS-AC-24 (source test): The system shall refuse a Payout whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+CLAIMS-AC-25 (source test): The system shall refuse a Policy whose fields break their declared types or required values. Says: "field_rules rule (test model)".
+CLAIMS-AC-26 (source test): The system shall refuse a Claim whose amount is below 0.01. Says: "range rule (test model)".
+CLAIMS-AC-27 (source test): The system shall refuse an Assessment whose visits is below 0 or above 20. Says: "range rule (test model)".
+CLAIMS-AC-28 (source test): The system shall refuse a Claim whose amount exceeds the cover_limit of the Policy named by its policy_id. Says: "limit_by_link rule (test model)".
+CLAIMS-AC-29 (source test): When a Claim moves from approved to paid, the system shall require Payout records linked by claim_id whose amount total at least its amount. Says: "settlement rule (test model)".

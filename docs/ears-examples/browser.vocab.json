@@ -1,0 +1,806 @@
+{
+ "capabilities": [],
+ "genome_version": "1.0",
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "browsing": {
+   "description": "test",
+   "entities": {
+    "Download": {
+     "description": "test",
+     "fields": {
+      "file_name": {
+       "required": true,
+       "type": "string"
+      },
+      "size_kb": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "requested",
+        "scanned",
+        "allowed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "FileOpen": {
+     "description": "test",
+     "fields": {
+      "download_id": {
+       "foreign_key": "Download.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "opened"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "PageAction": {
+     "description": "test",
+     "fields": {
+      "action_kind": {
+       "enum_values": [
+        "click",
+        "type",
+        "scroll"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "cost": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "done"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "tab_id": {
+       "foreign_key": "Tab.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "target_kind": {
+       "enum_values": [
+        "button",
+        "text",
+        "password"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Purchase": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "limit_amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "order_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "drafted",
+        "confirmed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Submission": {
+     "description": "test",
+     "fields": {
+      "domain_id": {
+       "foreign_key": "AllowedDomain.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "form_name": {
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "sent"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Tab": {
+     "description": "test",
+     "fields": {
+      "cookies": {
+       "required": false,
+       "type": "text"
+      },
+      "session_id": {
+       "foreign_key": "AgentSession.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "opened",
+        "loaded",
+        "closed"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      "url": {
+       "required": true,
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "control": {
+   "description": "test",
+   "entities": {
+    "AgentSession": {
+     "description": "test",
+     "fields": {
+      "agent_name": {
+       "required": true,
+       "type": "string"
+      },
+      "session_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "started",
+        "authorised",
+        "ended"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "AllowedDomain": {
+     "description": "test",
+     "fields": {
+      "domain": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "proposed",
+        "approved"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  }
+ },
+ "observations": {
+  "PageAction.target_kind": []
+ },
+ "screens": [
+  {
+   "action": "start_session",
+   "id": "screen.start_session",
+   "name": "Start Session",
+   "next": "",
+   "position": 0,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.start_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "authorise_session",
+   "id": "screen.authorise_session",
+   "name": "Authorise Session",
+   "next": "",
+   "position": 1,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "started"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.supervisor",
+     "name": "Supervisor",
+     "slug": "supervisor"
+    }
+   ],
+   "step": "step.authorise_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "end_session",
+   "id": "screen.end_session",
+   "name": "End Session",
+   "next": "",
+   "position": 2,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "authorised"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.supervisor",
+     "name": "Supervisor",
+     "slug": "supervisor"
+    }
+   ],
+   "step": "step.end_session",
+   "writes": [
+    "AgentSession"
+   ]
+  },
+  {
+   "action": "propose_domain",
+   "id": "screen.propose_domain",
+   "name": "Propose Domain",
+   "next": "",
+   "position": 3,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.propose_domain",
+   "writes": [
+    "AllowedDomain"
+   ]
+  },
+  {
+   "action": "approve_domain",
+   "id": "screen.approve_domain",
+   "name": "Approve Domain",
+   "next": "",
+   "position": 4,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "AllowedDomain",
+     "in": [
+      "proposed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.admin",
+     "name": "Admin",
+     "slug": "admin"
+    }
+   ],
+   "step": "step.approve_domain",
+   "writes": [
+    "AllowedDomain"
+   ]
+  },
+  {
+   "action": "open_tab",
+   "id": "screen.open_tab",
+   "name": "Open Tab",
+   "next": "",
+   "position": 5,
+   "process": "Browser Control",
+   "reads": [
+    "AgentSession"
+   ],
+   "requires": [
+    {
+     "entity": "AgentSession",
+     "in": [
+      "authorised"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.open_tab",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "mark_loaded",
+   "id": "screen.mark_loaded",
+   "name": "Mark Loaded",
+   "next": "",
+   "position": 6,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "opened"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.browser",
+     "name": "Browser",
+     "slug": "browser"
+    }
+   ],
+   "step": "step.mark_loaded",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "close_tab",
+   "id": "screen.close_tab",
+   "name": "Close Tab",
+   "next": "",
+   "position": 7,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "loaded"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.close_tab",
+   "writes": [
+    "Tab"
+   ]
+  },
+  {
+   "action": "act_on_page",
+   "id": "screen.act_on_page",
+   "name": "Act On Page",
+   "next": "",
+   "position": 8,
+   "process": "Browser Control",
+   "reads": [
+    "Tab"
+   ],
+   "requires": [
+    {
+     "entity": "Tab",
+     "in": [
+      "loaded"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.act_on_page",
+   "writes": [
+    "PageAction"
+   ]
+  },
+  {
+   "action": "submit_form",
+   "id": "screen.submit_form",
+   "name": "Submit Form",
+   "next": "",
+   "position": 9,
+   "process": "Browser Control",
+   "reads": [
+    "AllowedDomain"
+   ],
+   "requires": [
+    {
+     "entity": "AllowedDomain",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.submit_form",
+   "writes": [
+    "Submission"
+   ]
+  },
+  {
+   "action": "request_download",
+   "id": "screen.request_download",
+   "name": "Request Download",
+   "next": "",
+   "position": 10,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.request_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "scan_download",
+   "id": "screen.scan_download",
+   "name": "Scan Download",
+   "next": "",
+   "position": 11,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "requested"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.scanner",
+     "name": "Scanner",
+     "slug": "scanner"
+    }
+   ],
+   "step": "step.scan_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "allow_download",
+   "id": "screen.allow_download",
+   "name": "Allow Download",
+   "next": "",
+   "position": 12,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "scanned"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.scanner",
+     "name": "Scanner",
+     "slug": "scanner"
+    }
+   ],
+   "step": "step.allow_download",
+   "writes": [
+    "Download"
+   ]
+  },
+  {
+   "action": "open_file",
+   "id": "screen.open_file",
+   "name": "Open File",
+   "next": "",
+   "position": 13,
+   "process": "Browser Control",
+   "reads": [
+    "Download"
+   ],
+   "requires": [
+    {
+     "entity": "Download",
+     "in": [
+      "allowed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.open_file",
+   "writes": [
+    "FileOpen"
+   ]
+  },
+  {
+   "action": "draft_purchase",
+   "id": "screen.draft_purchase",
+   "name": "Draft Purchase",
+   "next": "",
+   "position": 14,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.draft_purchase",
+   "writes": [
+    "Purchase"
+   ]
+  },
+  {
+   "action": "confirm_purchase",
+   "id": "screen.confirm_purchase",
+   "name": "Confirm Purchase",
+   "next": "",
+   "position": 15,
+   "process": "Browser Control",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Purchase",
+     "in": [
+      "drafted"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.agent",
+     "name": "Agent",
+     "slug": "agent"
+    }
+   ],
+   "step": "step.confirm_purchase",
+   "writes": [
+    "Purchase"
+   ]
+  }
+ ],
+ "settlement_rules": [],
+ "solution_name": "Browser control (TEST MODEL, not confirmed)",
+ "solution_slug": "browser-test",
+ "state_machines": [
+  {
+   "entity": "AgentSession",
+   "states": [
+    "started",
+    "authorised",
+    "ended"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "started",
+     "to": "authorised",
+     "trigger": "authorise_session"
+    },
+    {
+     "from": "authorised",
+     "to": "ended",
+     "trigger": "end_session"
+    }
+   ]
+  },
+  {
+   "entity": "AllowedDomain",
+   "states": [
+    "proposed",
+    "approved"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "proposed",
+     "to": "approved",
+     "trigger": "approve_domain"
+    }
+   ]
+  },
+  {
+   "entity": "Tab",
+   "states": [
+    "opened",
+    "loaded",
+    "closed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "opened",
+     "to": "loaded",
+     "trigger": "mark_loaded"
+    },
+    {
+     "from": "loaded",
+     "to": "closed",
+     "trigger": "close_tab"
+    }
+   ]
+  },
+  {
+   "entity": "PageAction",
+   "states": [
+    "done"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Submission",
+   "states": [
+    "sent"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Download",
+   "states": [
+    "requested",
+    "scanned",
+    "allowed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "requested",
+     "to": "scanned",
+     "trigger": "scan_download"
+    },
+    {
+     "from": "scanned",
+     "to": "allowed",
+     "trigger": "allow_download"
+    }
+   ]
+  },
+  {
+   "entity": "FileOpen",
+   "states": [
+    "opened"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Purchase",
+   "states": [
+    "drafted",
+    "confirmed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "drafted",
+     "to": "confirmed",
+     "trigger": "confirm_purchase"
+    }
+   ]
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Tab",
+   "fk": "session_id",
+   "in": [
+    "authorised"
+   ],
+   "sets_status": "opened",
+   "target": "AgentSession"
+  },
+  {
+   "entity": "PageAction",
+   "fk": "tab_id",
+   "in": [
+    "loaded"
+   ],
+   "sets_status": "done",
+   "target": "Tab"
+  },
+  {
+   "entity": "Submission",
+   "fk": "domain_id",
+   "in": [
+    "approved"
+   ],
+   "sets_status": "sent",
+   "target": "AllowedDomain"
+  },
+  {
+   "entity": "FileOpen",
+   "fk": "download_id",
+   "in": [
+    "allowed"
+   ],
+   "sets_status": "opened",
+   "target": "Download"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}

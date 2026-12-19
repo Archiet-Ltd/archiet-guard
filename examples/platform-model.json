@@ -1,0 +1,1448 @@
+{
+ "acceptance_criteria": [
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Connection",
+   "id": "PLAT-AC-01",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "new"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Frame",
+   "id": "PLAT-AC-02",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "sent"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Image",
+   "id": "PLAT-AC-03",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "pushed"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-04",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "draft"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Migration",
+   "id": "PLAT-AC-05",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "written"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Secret",
+   "id": "PLAT-AC-06",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "stored"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Connection",
+   "from": "new",
+   "id": "PLAT-AC-07",
+   "kind": "transition",
+   "source": "test",
+   "to": "hello_sent"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Connection",
+   "from": "hello_sent",
+   "id": "PLAT-AC-08",
+   "kind": "transition",
+   "source": "test",
+   "to": "open"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Connection",
+   "from": "open",
+   "id": "PLAT-AC-09",
+   "kind": "transition",
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Image",
+   "from": "pushed",
+   "id": "PLAT-AC-10",
+   "kind": "transition",
+   "source": "test",
+   "to": "signed"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Release",
+   "from": "draft",
+   "id": "PLAT-AC-11",
+   "kind": "transition",
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Release",
+   "from": "approved",
+   "id": "PLAT-AC-12",
+   "kind": "transition",
+   "source": "test",
+   "to": "rolled_out"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Release",
+   "from": "rolled_out",
+   "id": "PLAT-AC-13",
+   "kind": "transition",
+   "source": "test",
+   "to": "retired"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Migration",
+   "from": "written",
+   "id": "PLAT-AC-14",
+   "kind": "transition",
+   "source": "test",
+   "to": "reviewed"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Migration",
+   "from": "reviewed",
+   "id": "PLAT-AC-15",
+   "kind": "transition",
+   "source": "test",
+   "to": "applied"
+  },
+  {
+   "description": "precondition rule (test model)",
+   "entity": "Frame",
+   "fk": "connection_id",
+   "id": "PLAT-AC-16",
+   "in": [
+    "open"
+   ],
+   "kind": "precondition",
+   "sets_status": "sent",
+   "source": "test",
+   "target": "Connection"
+  },
+  {
+   "description": "precondition rule (test model)",
+   "entity": "Release",
+   "fk": "image_id",
+   "id": "PLAT-AC-17",
+   "in": [
+    "signed"
+   ],
+   "kind": "precondition",
+   "sets_status": "draft",
+   "source": "test",
+   "target": "Image"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Connection",
+   "id": "PLAT-AC-18",
+   "kind": "role_create",
+   "roles": [
+    "client_process"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Frame",
+   "id": "PLAT-AC-19",
+   "kind": "role_create",
+   "roles": [
+    "client_process"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Image",
+   "id": "PLAT-AC-20",
+   "kind": "role_create",
+   "roles": [
+    "ci_pipeline"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-21",
+   "kind": "role_create",
+   "roles": [
+    "developer"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Migration",
+   "id": "PLAT-AC-22",
+   "kind": "role_create",
+   "roles": [
+    "developer"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Secret",
+   "id": "PLAT-AC-23",
+   "kind": "role_create",
+   "roles": [
+    "platform_admin"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Connection",
+   "from": "new",
+   "id": "PLAT-AC-24",
+   "kind": "role_transition",
+   "roles": [
+    "client_process"
+   ],
+   "source": "test",
+   "to": "hello_sent"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Connection",
+   "from": "hello_sent",
+   "id": "PLAT-AC-25",
+   "kind": "role_transition",
+   "roles": [
+    "server_process"
+   ],
+   "source": "test",
+   "to": "open"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Connection",
+   "from": "open",
+   "id": "PLAT-AC-26",
+   "kind": "role_transition",
+   "roles": [
+    "client_process"
+   ],
+   "source": "test",
+   "to": "closed"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Image",
+   "from": "pushed",
+   "id": "PLAT-AC-27",
+   "kind": "role_transition",
+   "roles": [
+    "signing_service"
+   ],
+   "source": "test",
+   "to": "signed"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Release",
+   "from": "draft",
+   "id": "PLAT-AC-28",
+   "kind": "role_transition",
+   "roles": [
+    "release_manager"
+   ],
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Release",
+   "from": "approved",
+   "id": "PLAT-AC-29",
+   "kind": "role_transition",
+   "roles": [
+    "deployer"
+   ],
+   "source": "test",
+   "to": "rolled_out"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Release",
+   "from": "rolled_out",
+   "id": "PLAT-AC-30",
+   "kind": "role_transition",
+   "roles": [
+    "deployer"
+   ],
+   "source": "test",
+   "to": "retired"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Migration",
+   "from": "written",
+   "id": "PLAT-AC-31",
+   "kind": "role_transition",
+   "roles": [
+    "dba"
+   ],
+   "source": "test",
+   "to": "reviewed"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Migration",
+   "from": "reviewed",
+   "id": "PLAT-AC-32",
+   "kind": "role_transition",
+   "roles": [
+    "dba"
+   ],
+   "source": "test",
+   "to": "applied"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Connection",
+   "id": "PLAT-AC-33",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Frame",
+   "id": "PLAT-AC-34",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Image",
+   "id": "PLAT-AC-35",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-36",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Migration",
+   "id": "PLAT-AC-37",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Secret",
+   "id": "PLAT-AC-38",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Connection",
+   "id": "PLAT-AC-39",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Image",
+   "id": "PLAT-AC-40",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-41",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Migration",
+   "id": "PLAT-AC-42",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "state_api_precondition rule (test model)",
+   "entity": "Frame",
+   "id": "PLAT-AC-43",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "state_api_precondition rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-44",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Connection",
+   "field": "conn_ref",
+   "id": "PLAT-AC-45",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Image",
+   "field": "digest",
+   "id": "PLAT-AC-46",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Release",
+   "field": "release_ref",
+   "id": "PLAT-AC-47",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Migration",
+   "field": "migration_ref",
+   "id": "PLAT-AC-48",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Secret",
+   "field": "secret_name",
+   "id": "PLAT-AC-49",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Connection",
+   "id": "PLAT-AC-50",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Frame",
+   "id": "PLAT-AC-51",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Image",
+   "id": "PLAT-AC-52",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Release",
+   "id": "PLAT-AC-53",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Migration",
+   "id": "PLAT-AC-54",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Secret",
+   "id": "PLAT-AC-55",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "range rule (test model)",
+   "entity": "Frame",
+   "field": "size_bytes",
+   "id": "PLAT-AC-56",
+   "kind": "range",
+   "max": "16384",
+   "min": "1",
+   "source": "test"
+  },
+  {
+   "description": "range rule (test model)",
+   "entity": "Release",
+   "field": "replicas",
+   "id": "PLAT-AC-57",
+   "kind": "range",
+   "max": "100",
+   "min": "1",
+   "source": "test"
+  },
+  {
+   "at": "move_core",
+   "description": "Whoever wrote a schema migration MUST NOT apply it; an apply by its author is refused.",
+   "entity": "Migration",
+   "id": "PLAT-AC-58",
+   "kind": "condition",
+   "source": "step.apply_migration",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "entity"
+     ],
+     "Migration"
+    ],
+    [
+     "==",
+     [
+      "to"
+     ],
+     "applied"
+    ],
+    [
+     "or",
+     [
+      "is_none",
+      [
+       "actor",
+       "id"
+      ]
+     ],
+     [
+      "==",
+      [
+       "who_did",
+       "create"
+      ],
+      [
+       "actor",
+       "id"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "move_core",
+   "description": "A migration MUST NOT be applied more than 7 days after it was written; a stale migration is refused.",
+   "entity": "Migration",
+   "id": "PLAT-AC-59",
+   "kind": "condition",
+   "source": "step.apply_migration",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "entity"
+     ],
+     "Migration"
+    ],
+    [
+     "==",
+     [
+      "to"
+     ],
+     "applied"
+    ],
+    [
+     ">",
+     [
+      "days",
+      [
+       "when_did",
+       "create"
+      ],
+      [
+       "now"
+      ]
+     ],
+     7
+    ]
+   ]
+  },
+  {
+   "at": "create:Frame",
+   "description": "One client process MUST NOT send more than 65536 bytes a day; a frame that would exceed it is refused.",
+   "entity": "Frame",
+   "id": "PLAT-AC-60",
+   "kind": "condition",
+   "source": "step.send_frame",
+   "when": [
+    "or",
+    [
+     "is_none",
+     [
+      "actor",
+      "id"
+     ]
+    ],
+    [
+     ">",
+     [
+      "+",
+      [
+       "sum_created",
+       "Frame",
+       "size_bytes",
+       [
+        "actor",
+        "id"
+       ],
+       [
+        "now"
+       ]
+      ],
+      [
+       "num",
+       [
+        "new",
+        "size_bytes"
+       ]
+      ]
+     ],
+     [
+      "num",
+      [
+       "lit",
+       "65536"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "create:Release",
+   "description": "A release max_replicas MUST NOT be below its min_replicas; such a release is refused.",
+   "entity": "Release",
+   "id": "PLAT-AC-61",
+   "kind": "condition",
+   "source": "step.draft_release",
+   "when": [
+    "<",
+    [
+     "num",
+     [
+      "new",
+      "max_replicas"
+     ]
+    ],
+    [
+     "num",
+     [
+      "new",
+      "min_replicas"
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "read:Secret",
+   "description": "Only platform_admin MAY read a Secret; a read by any other role is refused.",
+   "entity": "Secret",
+   "id": "PLAT-AC-62",
+   "kind": "condition",
+   "source": "step.store_secret",
+   "when": [
+    "not_in",
+    [
+     "actor",
+     "role"
+    ],
+    [
+     "lit",
+     [
+      "platform_admin"
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "read:Release",
+   "description": "A developer MAY read a Release but MUST NOT see its replica counts; they are left out of what is returned.",
+   "entity": "Release",
+   "hide": [
+    "replicas",
+    "min_replicas",
+    "max_replicas"
+   ],
+   "id": "PLAT-AC-63",
+   "kind": "condition",
+   "source": "step.draft_release",
+   "when": [
+    "in",
+    [
+     "actor",
+     "role"
+    ],
+    [
+     "lit",
+     [
+      "developer"
+     ]
+    ]
+   ]
+  },
+  {
+   "at": "sweep:Migration",
+   "description": "A migration MUST NOT stay unreviewed for more than 3 days; the daily sweep raises an alarm for each one that does.",
+   "entity": "Migration",
+   "id": "PLAT-AC-64",
+   "kind": "condition",
+   "source": "step.review_migration",
+   "when": [
+    "and",
+    [
+     "==",
+     [
+      "rec",
+      "status"
+     ],
+     "written"
+    ],
+    [
+     ">",
+     [
+      "days",
+      [
+       "when_did",
+       "create"
+      ],
+      [
+       "now"
+      ]
+     ],
+     3
+    ]
+   ]
+  }
+ ],
+ "capabilities": [],
+ "genome_version": "1.0",
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "deploy": {
+   "description": "test",
+   "entities": {
+    "Image": {
+     "description": "test",
+     "fields": {
+      "digest": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "signature": {
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "pushed",
+        "signed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Migration": {
+     "description": "test",
+     "fields": {
+      "migration_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "sql_text": {
+       "required": true,
+       "type": "text"
+      },
+      "status": {
+       "enum_values": [
+        "written",
+        "reviewed",
+        "applied"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Release": {
+     "description": "test",
+     "fields": {
+      "image_id": {
+       "foreign_key": "Image.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "max_replicas": {
+       "required": true,
+       "type": "integer"
+      },
+      "min_replicas": {
+       "required": true,
+       "type": "integer"
+      },
+      "release_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "replicas": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "draft",
+        "approved",
+        "rolled_out",
+        "retired"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Secret": {
+     "description": "test",
+     "fields": {
+      "secret_name": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "secret_value": {
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "stored"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  },
+  "network": {
+   "description": "test",
+   "entities": {
+    "Connection": {
+     "description": "test",
+     "fields": {
+      "conn_ref": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "peer": {
+       "required": true,
+       "type": "string"
+      },
+      "status": {
+       "enum_values": [
+        "new",
+        "hello_sent",
+        "open",
+        "closed"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Frame": {
+     "description": "test",
+     "fields": {
+      "connection_id": {
+       "foreign_key": "Connection.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "size_bytes": {
+       "required": true,
+       "type": "integer"
+      },
+      "status": {
+       "enum_values": [
+        "sent"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    }
+   }
+  }
+ },
+ "screens": [
+  {
+   "action": "open_connection",
+   "id": "screen.open_connection",
+   "name": "Open Connection",
+   "next": "",
+   "position": 0,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.client_process",
+     "name": "Client Process",
+     "slug": "client_process"
+    }
+   ],
+   "step": "step.open_connection",
+   "writes": [
+    "Connection"
+   ]
+  },
+  {
+   "action": "send_hello",
+   "id": "screen.send_hello",
+   "name": "Send Hello",
+   "next": "",
+   "position": 1,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Connection",
+     "in": [
+      "new"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.client_process",
+     "name": "Client Process",
+     "slug": "client_process"
+    }
+   ],
+   "step": "step.send_hello",
+   "writes": [
+    "Connection"
+   ]
+  },
+  {
+   "action": "agree_keys",
+   "id": "screen.agree_keys",
+   "name": "Agree Keys",
+   "next": "",
+   "position": 2,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Connection",
+     "in": [
+      "hello_sent"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.server_process",
+     "name": "Server Process",
+     "slug": "server_process"
+    }
+   ],
+   "step": "step.agree_keys",
+   "writes": [
+    "Connection"
+   ]
+  },
+  {
+   "action": "send_frame",
+   "id": "screen.send_frame",
+   "name": "Send Frame",
+   "next": "",
+   "position": 3,
+   "process": "Platform Operations",
+   "reads": [
+    "Connection"
+   ],
+   "requires": [
+    {
+     "entity": "Connection",
+     "in": [
+      "open"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.client_process",
+     "name": "Client Process",
+     "slug": "client_process"
+    }
+   ],
+   "step": "step.send_frame",
+   "writes": [
+    "Frame"
+   ]
+  },
+  {
+   "action": "close_connection",
+   "id": "screen.close_connection",
+   "name": "Close Connection",
+   "next": "",
+   "position": 4,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Connection",
+     "in": [
+      "open"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.client_process",
+     "name": "Client Process",
+     "slug": "client_process"
+    }
+   ],
+   "step": "step.close_connection",
+   "writes": [
+    "Connection"
+   ]
+  },
+  {
+   "action": "push_image",
+   "id": "screen.push_image",
+   "name": "Push Image",
+   "next": "",
+   "position": 5,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.ci_pipeline",
+     "name": "Ci Pipeline",
+     "slug": "ci_pipeline"
+    }
+   ],
+   "step": "step.push_image",
+   "writes": [
+    "Image"
+   ]
+  },
+  {
+   "action": "sign_image",
+   "id": "screen.sign_image",
+   "name": "Sign Image",
+   "next": "",
+   "position": 6,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Image",
+     "in": [
+      "pushed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.signing_service",
+     "name": "Signing Service",
+     "slug": "signing_service"
+    }
+   ],
+   "step": "step.sign_image",
+   "writes": [
+    "Image"
+   ]
+  },
+  {
+   "action": "draft_release",
+   "id": "screen.draft_release",
+   "name": "Draft Release",
+   "next": "",
+   "position": 7,
+   "process": "Platform Operations",
+   "reads": [
+    "Image"
+   ],
+   "requires": [
+    {
+     "entity": "Image",
+     "in": [
+      "signed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.developer",
+     "name": "Developer",
+     "slug": "developer"
+    }
+   ],
+   "step": "step.draft_release",
+   "writes": [
+    "Release"
+   ]
+  },
+  {
+   "action": "approve_release",
+   "id": "screen.approve_release",
+   "name": "Approve Release",
+   "next": "",
+   "position": 8,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Release",
+     "in": [
+      "draft"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.release_manager",
+     "name": "Release Manager",
+     "slug": "release_manager"
+    }
+   ],
+   "step": "step.approve_release",
+   "writes": [
+    "Release"
+   ]
+  },
+  {
+   "action": "roll_out",
+   "id": "screen.roll_out",
+   "name": "Roll Out",
+   "next": "",
+   "position": 9,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Release",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.deployer",
+     "name": "Deployer",
+     "slug": "deployer"
+    }
+   ],
+   "step": "step.roll_out",
+   "writes": [
+    "Release"
+   ]
+  },
+  {
+   "action": "retire_release",
+   "id": "screen.retire_release",
+   "name": "Retire Release",
+   "next": "",
+   "position": 10,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Release",
+     "in": [
+      "rolled_out"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.deployer",
+     "name": "Deployer",
+     "slug": "deployer"
+    }
+   ],
+   "step": "step.retire_release",
+   "writes": [
+    "Release"
+   ]
+  },
+  {
+   "action": "write_migration",
+   "id": "screen.write_migration",
+   "name": "Write Migration",
+   "next": "",
+   "position": 11,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.developer",
+     "name": "Developer",
+     "slug": "developer"
+    }
+   ],
+   "step": "step.write_migration",
+   "writes": [
+    "Migration"
+   ]
+  },
+  {
+   "action": "review_migration",
+   "id": "screen.review_migration",
+   "name": "Review Migration",
+   "next": "",
+   "position": 12,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Migration",
+     "in": [
+      "written"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.dba",
+     "name": "Dba",
+     "slug": "dba"
+    }
+   ],
+   "step": "step.review_migration",
+   "writes": [
+    "Migration"
+   ]
+  },
+  {
+   "action": "apply_migration",
+   "id": "screen.apply_migration",
+   "name": "Apply Migration",
+   "next": "",
+   "position": 13,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Migration",
+     "in": [
+      "reviewed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.dba",
+     "name": "Dba",
+     "slug": "dba"
+    }
+   ],
+   "step": "step.apply_migration",
+   "writes": [
+    "Migration"
+   ]
+  },
+  {
+   "action": "store_secret",
+   "id": "screen.store_secret",
+   "name": "Store Secret",
+   "next": "",
+   "position": 14,
+   "process": "Platform Operations",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.platform_admin",
+     "name": "Platform Admin",
+     "slug": "platform_admin"
+    }
+   ],
+   "step": "step.store_secret",
+   "writes": [
+    "Secret"
+   ]
+  }
+ ],
+ "settlement_rules": [],
+ "solution_name": "Platform operations (TEST MODEL, not confirmed)",
+ "solution_slug": "platform-test",
+ "state_machines": [
+  {
+   "entity": "Connection",
+   "states": [
+    "new",
+    "hello_sent",
+    "open",
+    "closed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "new",
+     "to": "hello_sent",
+     "trigger": "send_hello"
+    },
+    {
+     "from": "hello_sent",
+     "to": "open",
+     "trigger": "agree_keys"
+    },
+    {
+     "from": "open",
+     "to": "closed",
+     "trigger": "close_connection"
+    }
+   ]
+  },
+  {
+   "entity": "Frame",
+   "states": [
+    "sent"
+   ],
+   "status_field": "status",
+   "transitions": []
+  },
+  {
+   "entity": "Image",
+   "states": [
+    "pushed",
+    "signed"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "pushed",
+     "to": "signed",
+     "trigger": "sign_image"
+    }
+   ]
+  },
+  {
+   "entity": "Release",
+   "states": [
+    "draft",
+    "approved",
+    "rolled_out",
+    "retired"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "draft",
+     "to": "approved",
+     "trigger": "approve_release"
+    },
+    {
+     "from": "approved",
+     "to": "rolled_out",
+     "trigger": "roll_out"
+    },
+    {
+     "from": "rolled_out",
+     "to": "retired",
+     "trigger": "retire_release"
+    }
+   ]
+  },
+  {
+   "entity": "Migration",
+   "states": [
+    "written",
+    "reviewed",
+    "applied"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "written",
+     "to": "reviewed",
+     "trigger": "review_migration"
+    },
+    {
+     "from": "reviewed",
+     "to": "applied",
+     "trigger": "apply_migration"
+    }
+   ]
+  },
+  {
+   "entity": "Secret",
+   "states": [
+    "stored"
+   ],
+   "status_field": "status",
+   "transitions": []
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Frame",
+   "fk": "connection_id",
+   "in": [
+    "open"
+   ],
+   "sets_status": "sent",
+   "target": "Connection"
+  },
+  {
+   "entity": "Release",
+   "fk": "image_id",
+   "in": [
+    "signed"
+   ],
+   "sets_status": "draft",
+   "target": "Image"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}
