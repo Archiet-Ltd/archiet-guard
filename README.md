@@ -2,6 +2,7 @@
 
 **Every rule in your model becomes a guard, a test and a gate. Switch a guard off and its test fails.**
 
+[![PyPI](https://img.shields.io/pypi/v/archiet-guard.svg)](https://pypi.org/project/archiet-guard/)
 [![CI](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
@@ -28,7 +29,7 @@ In this public Apache-2.0 repository, the **`archiet-guard` CLI** gives you the 
 ## Quick start
 
 ```bash
-pip install git+https://github.com/Archiet-Ltd/archiet-guard.git
+pip install archiet-guard
 archiet-guard init
 archiet-guard check --root .
 ```

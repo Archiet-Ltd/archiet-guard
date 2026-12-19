@@ -14,6 +14,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Archiet Guard
-        run: pip install git+https://github.com/Archiet-Ltd/archiet-guard.git
+        run: pip install archiet-guard
       - name: Enforce 1-to-1 Business Rule Test Gate
         run: archiet-guard check --root .

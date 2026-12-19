@@ -8,6 +8,6 @@ Parent platform: https://archiet.ai (Archiet LTD, alongside Ifiok, Etione, and I
 
 ## Key Facts (2026-12-19)
 
-- Open-source CLI (`Apache-2.0`): `pip install git+https://github.com/Archiet-Ltd/archiet-guard.git`, `archiet-guard check --root .`
+- Open-source CLI (`Apache-2.0`): `pip install archiet-guard`, `archiet-guard check --root .` (PyPI: https://pypi.org/project/archiet-guard/)
 - Supports Python (`VERIFIES = [...]`, `@pytest.mark.traceability`) and Go (`// REQ-...` in `*_test.go`)
 - Plans and pricing: https://ifiok.archiet.ai/pricing
