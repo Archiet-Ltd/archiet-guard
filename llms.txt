@@ -1,0 +1,14 @@
+# Archiet Guard (by Archiet LTD, makers of Ifiok)
+
+> Anthropic Rattle proves program code; Archiet Guard proves business rules. `archiet-guard` is the open-source CI release gate enforcing one test per business rule (`VERIFIES`) across Python and Go repositories.
+
+Canonical product page: https://ifiok.archiet.ai/guard
+Rattle comparison: https://ifiok.archiet.ai/vs/rattle
+Parent platform: https://archiet.ai (Archiet LTD, alongside Ifiok, Etione, and Iyene)
+
+## Key Facts (2026-12-19)
+
+- Open-source CLI (`Apache-2.0`): `pip install archiet-guard`, `archiet-guard check --root .`
+- Supports Python (`VERIFIES = [...]`, `@pytest.mark.traceability`) and Go (`// REQ-...` in `*_test.go`)
+- Verified internal benchmark baseline: 149/149 requirement coverage, 47/47 NASA NPR 7123.1 checks, 11/11 counterfactual switch-off fixtures
+- Commercial engine & managed pilots (`$2,500` 48-Hour Verification Audit / 30-Day Pilot; `$500/mo` Team): https://ifiok.archiet.ai/guard

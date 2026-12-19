@@ -1,0 +1,19 @@
+name: Archiet Guard Rule Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  business-rule-traceability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Archiet Guard
+        run: pip install archiet-guard
+      - name: Enforce 1-to-1 Business Rule Test Gate
+        run: archiet-guard check --root .

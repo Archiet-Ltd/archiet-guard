@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archiet-guard"
+version = "0.1.0"
+description = "Archiet Guard (by Archiet LTD, makers of Ifiok): one test per business rule and requirements-traceability release gate for AI-generated Python and Go code."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Archiet LTD", email = "hello@archiet.ai" }]
+keywords = [
+  "ai-code-verification",
+  "business-rules",
+  "requirements-traceability",
+  "rattle",
+  "one-test-per-rule",
+  "spec-driven-development",
+  "counterfactual-testing",
+  "archiet",
+  "ifiok"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing"
+]
+
+[project.urls]
+Homepage = "https://ifiok.archiet.ai/guard"
+Documentation = "https://ifiok.archiet.ai/vs/rattle"
+Repository = "https://github.com/Archiet-Ltd/archiet-guard"
+
+[project.scripts]
+archiet-guard = "archiet_guard.cli:main"

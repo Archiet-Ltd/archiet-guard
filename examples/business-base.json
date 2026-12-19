@@ -1,0 +1,923 @@
+{
+  "acceptance_criteria": [
+    {
+      "description": "A new Order MUST start with status captured, set by the step Capture Order Details; creating it with any other status is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-01",
+      "kind": "initial_state",
+      "source": "step.capture-order",
+      "to": "captured"
+    },
+    {
+      "description": "Order status MUST change from captured to confirmed only through the step Confirm Order to Customer; any other change of status is refused.",
+      "entity": "Order",
+      "from": "captured",
+      "id": "CAPMAP-AC-02",
+      "kind": "transition",
+      "source": "step.confirm-order",
+      "to": "confirmed"
+    },
+    {
+      "description": "Order status MUST change from confirmed to shipped only through the step Ship Order; any other change of status is refused.",
+      "entity": "Order",
+      "from": "confirmed",
+      "id": "CAPMAP-AC-03",
+      "kind": "transition",
+      "source": "step.ship",
+      "to": "shipped"
+    },
+    {
+      "description": "A new Invoice MUST start with status issued, set by the step Raise Invoice; creating it with any other status is refused.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-04",
+      "kind": "initial_state",
+      "source": "step.raise-invoice",
+      "to": "issued"
+    },
+    {
+      "description": "Invoice status MUST change from issued to paid only through the step Collect Payment; any other change of status is refused.",
+      "entity": "Invoice",
+      "from": "issued",
+      "id": "CAPMAP-AC-05",
+      "kind": "transition",
+      "source": "step.collect-payment",
+      "to": "paid"
+    },
+    {
+      "description": "A new Return MUST start with status assessed, set by the step Assess Returned Item; creating it with any other status is refused.",
+      "entity": "Return",
+      "id": "CAPMAP-AC-06",
+      "kind": "initial_state",
+      "source": "step.assess-return",
+      "to": "assessed"
+    },
+    {
+      "description": "Return status MUST change from assessed to refunded only through the step Issue Refund; any other change of status is refused.",
+      "entity": "Return",
+      "from": "assessed",
+      "id": "CAPMAP-AC-07",
+      "kind": "transition",
+      "source": "step.issue-refund",
+      "to": "refunded"
+    },
+    {
+      "action": "check_stock_availability",
+      "description": "The step Check Stock Availability MUST be refused unless the Order status is captured.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-08",
+      "in": [
+        "captured"
+      ],
+      "kind": "step_precondition",
+      "source": "step.check-stock"
+    },
+    {
+      "action": "pick_and_pack_items",
+      "description": "The step Pick and Pack Items MUST be refused unless the Order status is confirmed.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-09",
+      "in": [
+        "confirmed"
+      ],
+      "kind": "step_precondition",
+      "source": "step.pick-pack"
+    },
+    {
+      "description": "The step Raise Invoice MUST be refused unless the Order status is shipped: an Invoice cannot be given status issued while its Order is in any other status.",
+      "entity": "Invoice",
+      "fk": "order_id",
+      "id": "CAPMAP-AC-10",
+      "in": [
+        "shipped"
+      ],
+      "kind": "precondition",
+      "sets_status": "issued",
+      "source": "step.raise-invoice",
+      "target": "Order"
+    },
+    {
+      "description": "A new Invoice MUST be created only by accounts_officer; any other role is refused.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-11",
+      "kind": "role_create",
+      "roles": [
+        "accounts_officer"
+      ],
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "A new Order MUST be created only by sales_clerk; any other role is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-12",
+      "kind": "role_create",
+      "roles": [
+        "sales_clerk"
+      ],
+      "source": "step.capture-order"
+    },
+    {
+      "description": "A new Payment MUST be created only by accounts_officer; any other role is refused.",
+      "entity": "Payment",
+      "id": "CAPMAP-AC-13",
+      "kind": "role_create",
+      "roles": [
+        "accounts_officer"
+      ],
+      "source": "step.collect-payment"
+    },
+    {
+      "description": "A new Return MUST be created only by warehouse_officer; any other role is refused.",
+      "entity": "Return",
+      "id": "CAPMAP-AC-14",
+      "kind": "role_create",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.assess-return"
+    },
+    {
+      "description": "A new Shipment MUST be created only by warehouse_officer; any other role is refused.",
+      "entity": "Shipment",
+      "id": "CAPMAP-AC-15",
+      "kind": "role_create",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.ship"
+    },
+    {
+      "description": "A new StockItem MUST be created only by warehouse_officer; any other role is refused.",
+      "entity": "StockItem",
+      "id": "CAPMAP-AC-16",
+      "kind": "role_create",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.pick-pack"
+    },
+    {
+      "description": "Invoice status MUST change from issued to paid only by accounts_officer; any other role is refused.",
+      "entity": "Invoice",
+      "from": "issued",
+      "id": "CAPMAP-AC-17",
+      "kind": "role_transition",
+      "roles": [
+        "accounts_officer"
+      ],
+      "source": "step.collect-payment",
+      "to": "paid"
+    },
+    {
+      "description": "Order status MUST change from captured to confirmed only by sales_clerk; any other role is refused.",
+      "entity": "Order",
+      "from": "captured",
+      "id": "CAPMAP-AC-18",
+      "kind": "role_transition",
+      "roles": [
+        "sales_clerk"
+      ],
+      "source": "step.confirm-order",
+      "to": "confirmed"
+    },
+    {
+      "description": "Order status MUST change from confirmed to shipped only by warehouse_officer; any other role is refused.",
+      "entity": "Order",
+      "from": "confirmed",
+      "id": "CAPMAP-AC-19",
+      "kind": "role_transition",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.ship",
+      "to": "shipped"
+    },
+    {
+      "description": "Return status MUST change from assessed to refunded only by accounts_officer; any other role is refused.",
+      "entity": "Return",
+      "from": "assessed",
+      "id": "CAPMAP-AC-20",
+      "kind": "role_transition",
+      "roles": [
+        "accounts_officer"
+      ],
+      "source": "step.issue-refund",
+      "to": "refunded"
+    },
+    {
+      "action": "check_stock_availability",
+      "description": "The step check_stock_availability on Order MUST be run only by warehouse_officer; any other role is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-21",
+      "kind": "role_action",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.check-stock"
+    },
+    {
+      "action": "pick_and_pack_items",
+      "description": "The step pick_and_pack_items on Order MUST be run only by warehouse_officer; any other role is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-22",
+      "kind": "role_action",
+      "roles": [
+        "warehouse_officer"
+      ],
+      "source": "step.pick-pack"
+    },
+    {
+      "description": "A new Order MUST start in its initial state through the API; any other status is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-23",
+      "kind": "state_api_create",
+      "source": "step.capture-order"
+    },
+    {
+      "description": "Order status MUST change only along the model's transitions through the API; any other change is refused.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-24",
+      "kind": "state_api_move",
+      "source": "step.capture-order"
+    },
+    {
+      "description": "A new Invoice MUST start in its initial state through the API; any other status is refused.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-25",
+      "kind": "state_api_create",
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "Invoice status MUST change only along the model's transitions through the API; any other change is refused.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-26",
+      "kind": "state_api_move",
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "A new Return MUST start in its initial state through the API; any other status is refused.",
+      "entity": "Return",
+      "id": "CAPMAP-AC-27",
+      "kind": "state_api_create",
+      "source": "step.assess-return"
+    },
+    {
+      "description": "Return status MUST change only along the model's transitions through the API; any other change is refused.",
+      "entity": "Return",
+      "id": "CAPMAP-AC-28",
+      "kind": "state_api_move",
+      "source": "step.assess-return"
+    },
+    {
+      "description": "A new Invoice MUST be refused through the API unless the records it depends on are in the states the model requires and belong to the same business.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-29",
+      "kind": "state_api_precondition",
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "Each Invoice's invoice_number MUST be unique within the business; a duplicate is refused through the API.",
+      "entity": "Invoice",
+      "field": "invoice_number",
+      "id": "CAPMAP-AC-30",
+      "kind": "identifier",
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "Each Order's order_number MUST be unique within the business; a duplicate is refused through the API.",
+      "entity": "Order",
+      "field": "order_number",
+      "id": "CAPMAP-AC-31",
+      "kind": "identifier",
+      "source": "step.capture-order"
+    },
+    {
+      "description": "Each Shipment's tracking_number MUST be unique within the business; a duplicate is refused through the API.",
+      "entity": "Shipment",
+      "field": "tracking_number",
+      "id": "CAPMAP-AC-32",
+      "kind": "identifier",
+      "source": "step.ship"
+    },
+    {
+      "description": "Each StockItem's sku MUST be unique within the business; a duplicate is refused through the API.",
+      "entity": "StockItem",
+      "field": "sku",
+      "id": "CAPMAP-AC-33",
+      "kind": "identifier",
+      "source": "step.pick-pack"
+    },
+    {
+      "description": "Every field of Invoice MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "Invoice",
+      "id": "CAPMAP-AC-34",
+      "kind": "field_rules",
+      "source": "step.raise-invoice"
+    },
+    {
+      "description": "Every field of Order MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "Order",
+      "id": "CAPMAP-AC-35",
+      "kind": "field_rules",
+      "source": "step.capture-order"
+    },
+    {
+      "description": "Every field of Payment MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "Payment",
+      "id": "CAPMAP-AC-36",
+      "kind": "field_rules",
+      "source": "step.collect-payment"
+    },
+    {
+      "description": "Every field of Return MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "Return",
+      "id": "CAPMAP-AC-37",
+      "kind": "field_rules",
+      "source": "step.assess-return"
+    },
+    {
+      "description": "Every field of Shipment MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "Shipment",
+      "id": "CAPMAP-AC-38",
+      "kind": "field_rules",
+      "source": "step.ship"
+    },
+    {
+      "description": "Every field of StockItem MUST have the type, choice or link the model gives it, and every required field MUST be present; anything else is refused through the API.",
+      "entity": "StockItem",
+      "id": "CAPMAP-AC-39",
+      "kind": "field_rules",
+      "source": "step.pick-pack"
+    },
+    {
+      "by": "Payment",
+      "covers": "amount",
+      "description": "Invoice status MUST change to paid only when the Payment amount values recorded against it add up to at least its amount; while they fall short the change is refused and it stays issued.",
+      "entity": "Invoice",
+      "from": "issued",
+      "id": "CAPMAP-AC-40",
+      "kind": "settlement",
+      "source": "step.collect-payment",
+      "sum": "amount",
+      "to": "paid",
+      "via": "invoice_id"
+    }
+  ],
+  "capabilities": [
+    "Order Management",
+    "Billing and Payment",
+    "Returns Handling"
+  ],
+  "genome_version": "1.0",
+  "language": "go",
+  "model_version": "4261fb475b91fe9765320054fa8364fe86ed3b0929bb6a842c191da024a3f3f4",
+  "modules": {
+    "billing_and_payment": {
+      "description": "Billing and Payment (from capmap, confirmed)",
+      "entities": {
+        "Invoice": {
+          "description": "Invoice (business object, confirmed in capmap)",
+          "fields": {
+            "amount": {
+              "required": true,
+              "type": "decimal"
+            },
+            "due_on": {
+              "required": true,
+              "type": "date"
+            },
+            "invoice_number": {
+              "identifier": true,
+              "required": true,
+              "type": "string"
+            },
+            "issued_on": {
+              "required": true,
+              "type": "date"
+            },
+            "order_id": {
+              "foreign_key": "Order.id",
+              "required": true,
+              "type": "uuid"
+            },
+            "status": {
+              "enum_values": [
+                "issued",
+                "paid"
+              ],
+              "required": true,
+              "type": "enum"
+            }
+          }
+        },
+        "Payment": {
+          "description": "Payment (business object, confirmed in capmap)",
+          "fields": {
+            "amount": {
+              "required": true,
+              "type": "decimal"
+            },
+            "invoice_id": {
+              "foreign_key": "Invoice.id",
+              "required": true,
+              "type": "uuid"
+            },
+            "method": {
+              "enum_values": [
+                "card",
+                "bank_transfer",
+                "cash"
+              ],
+              "required": true,
+              "type": "enum"
+            },
+            "received_on": {
+              "required": true,
+              "type": "date"
+            }
+          }
+        }
+      }
+    },
+    "order_management": {
+      "description": "Order Management (from capmap, confirmed)",
+      "entities": {
+        "Order": {
+          "description": "Order (business object, confirmed in capmap)",
+          "fields": {
+            "customer_email": {
+              "required": true,
+              "type": "string"
+            },
+            "customer_name": {
+              "required": true,
+              "type": "string"
+            },
+            "notes": {
+              "required": false,
+              "type": "text"
+            },
+            "order_date": {
+              "required": true,
+              "type": "date"
+            },
+            "order_number": {
+              "identifier": true,
+              "required": true,
+              "type": "string"
+            },
+            "status": {
+              "enum_values": [
+                "captured",
+                "confirmed",
+                "shipped"
+              ],
+              "required": true,
+              "type": "enum"
+            },
+            "total_amount": {
+              "required": true,
+              "type": "decimal"
+            }
+          }
+        },
+        "Shipment": {
+          "description": "Shipment (business object, confirmed in capmap)",
+          "fields": {
+            "carrier": {
+              "required": true,
+              "type": "string"
+            },
+            "order_id": {
+              "foreign_key": "Order.id",
+              "required": true,
+              "type": "uuid"
+            },
+            "shipped_on": {
+              "required": false,
+              "type": "date"
+            },
+            "tracking_number": {
+              "identifier": true,
+              "required": false,
+              "type": "string"
+            }
+          }
+        },
+        "StockItem": {
+          "description": "Stock Item (business object, confirmed in capmap)",
+          "fields": {
+            "name": {
+              "required": true,
+              "type": "string"
+            },
+            "quantity_on_hand": {
+              "required": true,
+              "type": "integer"
+            },
+            "sku": {
+              "identifier": true,
+              "required": true,
+              "type": "string"
+            },
+            "unit_price": {
+              "required": true,
+              "type": "decimal"
+            }
+          }
+        }
+      }
+    },
+    "returns_handling": {
+      "description": "Returns Handling (from capmap, confirmed)",
+      "entities": {
+        "Return": {
+          "description": "Return (business object, confirmed in capmap)",
+          "fields": {
+            "order_id": {
+              "foreign_key": "Order.id",
+              "required": true,
+              "type": "uuid"
+            },
+            "reason": {
+              "required": true,
+              "type": "text"
+            },
+            "received_on": {
+              "required": true,
+              "type": "date"
+            },
+            "refund_amount": {
+              "required": false,
+              "type": "decimal"
+            },
+            "status": {
+              "enum_values": [
+                "assessed",
+                "refunded"
+              ],
+              "required": true,
+              "type": "enum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "screens": [
+    {
+      "action": "capture_order_details",
+      "id": "screen.step.capture-order",
+      "name": "Capture Order Details",
+      "next": "screen.step.check-stock",
+      "position": 1,
+      "process": "Take Customer Order",
+      "reads": null,
+      "requires": null,
+      "roles": [
+        {
+          "id": "role.sales-clerk",
+          "name": "Sales Clerk",
+          "slug": "sales_clerk"
+        }
+      ],
+      "step": "step.capture-order",
+      "writes": [
+        "Order"
+      ]
+    },
+    {
+      "action": "check_stock_availability",
+      "id": "screen.step.check-stock",
+      "name": "Check Stock Availability",
+      "next": "screen.step.confirm-order",
+      "position": 2,
+      "process": "Take Customer Order",
+      "reads": [
+        "Order",
+        "StockItem"
+      ],
+      "requires": [
+        {
+          "entity": "Order",
+          "in": [
+            "captured",
+            "confirmed",
+            "shipped"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.warehouse-officer",
+          "name": "Warehouse Officer",
+          "slug": "warehouse_officer"
+        }
+      ],
+      "step": "step.check-stock",
+      "writes": null
+    },
+    {
+      "action": "confirm_order_to_customer",
+      "id": "screen.step.confirm-order",
+      "name": "Confirm Order to Customer",
+      "next": "",
+      "position": 3,
+      "process": "Take Customer Order",
+      "reads": null,
+      "requires": [
+        {
+          "entity": "Order",
+          "in": [
+            "captured"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.sales-clerk",
+          "name": "Sales Clerk",
+          "slug": "sales_clerk"
+        }
+      ],
+      "step": "step.confirm-order",
+      "writes": [
+        "Order"
+      ]
+    },
+    {
+      "action": "pick_and_pack_items",
+      "id": "screen.step.pick-pack",
+      "name": "Pick and Pack Items",
+      "next": "screen.step.ship",
+      "position": 4,
+      "process": "Fulfil Order",
+      "reads": [
+        "Order"
+      ],
+      "requires": [
+        {
+          "entity": "Order",
+          "in": [
+            "captured",
+            "confirmed",
+            "shipped"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.warehouse-officer",
+          "name": "Warehouse Officer",
+          "slug": "warehouse_officer"
+        }
+      ],
+      "step": "step.pick-pack",
+      "writes": [
+        "StockItem"
+      ]
+    },
+    {
+      "action": "ship_order",
+      "id": "screen.step.ship",
+      "name": "Ship Order",
+      "next": "",
+      "position": 5,
+      "process": "Fulfil Order",
+      "reads": null,
+      "requires": [
+        {
+          "entity": "Order",
+          "in": [
+            "confirmed"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.warehouse-officer",
+          "name": "Warehouse Officer",
+          "slug": "warehouse_officer"
+        }
+      ],
+      "step": "step.ship",
+      "writes": [
+        "Order",
+        "Shipment"
+      ]
+    },
+    {
+      "action": "raise_invoice",
+      "id": "screen.step.raise-invoice",
+      "name": "Raise Invoice",
+      "next": "screen.step.collect-payment",
+      "position": 6,
+      "process": "Invoice Customer",
+      "reads": [
+        "Order"
+      ],
+      "requires": [
+        {
+          "entity": "Order",
+          "in": [
+            "shipped"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.accounts-officer",
+          "name": "Accounts Officer",
+          "slug": "accounts_officer"
+        }
+      ],
+      "step": "step.raise-invoice",
+      "writes": [
+        "Invoice"
+      ]
+    },
+    {
+      "action": "collect_payment",
+      "id": "screen.step.collect-payment",
+      "name": "Collect Payment",
+      "next": "",
+      "position": 7,
+      "process": "Invoice Customer",
+      "reads": null,
+      "requires": [
+        {
+          "entity": "Invoice",
+          "in": [
+            "issued"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.accounts-officer",
+          "name": "Accounts Officer",
+          "slug": "accounts_officer"
+        }
+      ],
+      "step": "step.collect-payment",
+      "writes": [
+        "Invoice",
+        "Payment"
+      ]
+    },
+    {
+      "action": "assess_returned_item",
+      "id": "screen.step.assess-return",
+      "name": "Assess Returned Item",
+      "next": "screen.step.issue-refund",
+      "position": 8,
+      "process": "Handle Return",
+      "reads": null,
+      "requires": null,
+      "roles": [
+        {
+          "id": "role.warehouse-officer",
+          "name": "Warehouse Officer",
+          "slug": "warehouse_officer"
+        }
+      ],
+      "step": "step.assess-return",
+      "writes": [
+        "Return",
+        "StockItem"
+      ]
+    },
+    {
+      "action": "issue_refund",
+      "id": "screen.step.issue-refund",
+      "name": "Issue Refund",
+      "next": "",
+      "position": 9,
+      "process": "Handle Return",
+      "reads": null,
+      "requires": [
+        {
+          "entity": "Return",
+          "in": [
+            "assessed"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "role.accounts-officer",
+          "name": "Accounts Officer",
+          "slug": "accounts_officer"
+        }
+      ],
+      "step": "step.issue-refund",
+      "writes": [
+        "Return",
+        "Payment"
+      ]
+    }
+  ],
+  "settlement_rules": [
+    {
+      "by": "Payment",
+      "covers": "amount",
+      "entity": "Invoice",
+      "sum": "amount",
+      "to": "paid",
+      "via": "invoice_id"
+    }
+  ],
+  "solution_name": "Spare Parts Order to Cash",
+  "solution_slug": "spare_parts_order_to_cash",
+  "state_machines": [
+    {
+      "entity": "Order",
+      "states": [
+        "captured",
+        "confirmed",
+        "shipped"
+      ],
+      "status_field": "status",
+      "transitions": [
+        {
+          "from": "captured",
+          "to": "confirmed",
+          "trigger": "confirm_order_to_customer"
+        },
+        {
+          "from": "confirmed",
+          "to": "shipped",
+          "trigger": "ship_order"
+        }
+      ]
+    },
+    {
+      "entity": "Invoice",
+      "states": [
+        "issued",
+        "paid"
+      ],
+      "status_field": "status",
+      "transitions": [
+        {
+          "from": "issued",
+          "to": "paid",
+          "trigger": "collect_payment"
+        }
+      ]
+    },
+    {
+      "entity": "Return",
+      "states": [
+        "assessed",
+        "refunded"
+      ],
+      "status_field": "status",
+      "transitions": [
+        {
+          "from": "assessed",
+          "to": "refunded",
+          "trigger": "issue_refund"
+        }
+      ]
+    }
+  ],
+  "state_preconditions": [
+    {
+      "entity": "Invoice",
+      "fk": "order_id",
+      "in": [
+        "shipped"
+      ],
+      "sets_status": "issued",
+      "target": "Order"
+    }
+  ],
+  "step_actions": [
+    {
+      "action": "check_stock_availability",
+      "entity": "Order",
+      "label": "Check Stock Availability",
+      "requires_in": [
+        "captured",
+        "confirmed",
+        "shipped"
+      ]
+    },
+    {
+      "action": "pick_and_pack_items",
+      "entity": "Order",
+      "label": "Pick and Pack Items",
+      "requires_in": [
+        "captured",
+        "confirmed",
+        "shipped"
+      ]
+    }
+  ],
+  "workflows": [
+    "Take Customer Order",
+    "Fulfil Order",
+    "Invoice Customer",
+    "Handle Return"
+  ]
+}

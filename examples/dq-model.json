@@ -1,0 +1,613 @@
+{
+ "acceptance_criteria": [
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-01",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "submitted"
+  },
+  {
+   "description": "initial_state rule (test model)",
+   "entity": "Payout",
+   "id": "CLAIMS-AC-02",
+   "kind": "initial_state",
+   "source": "test",
+   "to": "recorded"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Claim",
+   "from": "submitted",
+   "id": "CLAIMS-AC-03",
+   "kind": "transition",
+   "source": "test",
+   "to": "assessed"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Claim",
+   "from": "assessed",
+   "id": "CLAIMS-AC-04",
+   "kind": "transition",
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "transition rule (test model)",
+   "entity": "Claim",
+   "from": "approved",
+   "id": "CLAIMS-AC-05",
+   "kind": "transition",
+   "source": "test",
+   "to": "paid"
+  },
+  {
+   "action": "check_policy",
+   "description": "step_precondition rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-06",
+   "in": [
+    "submitted",
+    "assessed"
+   ],
+   "kind": "step_precondition",
+   "source": "test"
+  },
+  {
+   "description": "precondition rule (test model)",
+   "entity": "Payout",
+   "fk": "claim_id",
+   "id": "CLAIMS-AC-07",
+   "in": [
+    "approved"
+   ],
+   "kind": "precondition",
+   "sets_status": "recorded",
+   "source": "test",
+   "target": "Claim"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Policy",
+   "id": "CLAIMS-AC-08",
+   "kind": "role_create",
+   "roles": [
+    "underwriter"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-09",
+   "kind": "role_create",
+   "roles": [
+    "claims_handler"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Assessment",
+   "id": "CLAIMS-AC-10",
+   "kind": "role_create",
+   "roles": [
+    "assessor"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_create rule (test model)",
+   "entity": "Payout",
+   "id": "CLAIMS-AC-11",
+   "kind": "role_create",
+   "roles": [
+    "finance_officer"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Claim",
+   "from": "submitted",
+   "id": "CLAIMS-AC-12",
+   "kind": "role_transition",
+   "roles": [
+    "assessor"
+   ],
+   "source": "test",
+   "to": "assessed"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Claim",
+   "from": "assessed",
+   "id": "CLAIMS-AC-13",
+   "kind": "role_transition",
+   "roles": [
+    "claims_manager"
+   ],
+   "source": "test",
+   "to": "approved"
+  },
+  {
+   "description": "role_transition rule (test model)",
+   "entity": "Claim",
+   "from": "approved",
+   "id": "CLAIMS-AC-14",
+   "kind": "role_transition",
+   "roles": [
+    "finance_officer"
+   ],
+   "source": "test",
+   "to": "paid"
+  },
+  {
+   "action": "check_policy",
+   "description": "role_action rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-15",
+   "kind": "role_action",
+   "roles": [
+    "claims_handler"
+   ],
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-16",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_create rule (test model)",
+   "entity": "Payout",
+   "id": "CLAIMS-AC-17",
+   "kind": "state_api_create",
+   "source": "test"
+  },
+  {
+   "description": "state_api_move rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-18",
+   "kind": "state_api_move",
+   "source": "test"
+  },
+  {
+   "description": "state_api_precondition rule (test model)",
+   "entity": "Payout",
+   "id": "CLAIMS-AC-19",
+   "kind": "state_api_precondition",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Claim",
+   "field": "claim_number",
+   "id": "CLAIMS-AC-20",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "identifier rule (test model)",
+   "entity": "Policy",
+   "field": "policy_number",
+   "id": "CLAIMS-AC-21",
+   "kind": "identifier",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Assessment",
+   "id": "CLAIMS-AC-22",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Claim",
+   "id": "CLAIMS-AC-23",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Payout",
+   "id": "CLAIMS-AC-24",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "field_rules rule (test model)",
+   "entity": "Policy",
+   "id": "CLAIMS-AC-25",
+   "kind": "field_rules",
+   "source": "test"
+  },
+  {
+   "description": "range rule (test model)",
+   "entity": "Claim",
+   "field": "amount",
+   "id": "CLAIMS-AC-26",
+   "kind": "range",
+   "max": null,
+   "min": "0.01",
+   "source": "test"
+  },
+  {
+   "description": "range rule (test model)",
+   "entity": "Assessment",
+   "field": "visits",
+   "id": "CLAIMS-AC-27",
+   "kind": "range",
+   "max": "20",
+   "min": "0",
+   "source": "test"
+  },
+  {
+   "description": "limit_by_link rule (test model)",
+   "entity": "Claim",
+   "field": "amount",
+   "fk": "policy_id",
+   "id": "CLAIMS-AC-28",
+   "kind": "limit_by_link",
+   "source": "test",
+   "target": "Policy",
+   "target_field": "cover_limit"
+  },
+  {
+   "by": "Payout",
+   "covers": "amount",
+   "description": "settlement rule (test model)",
+   "entity": "Claim",
+   "from": "approved",
+   "id": "CLAIMS-AC-29",
+   "kind": "settlement",
+   "source": "test",
+   "sum": "amount",
+   "to": "paid",
+   "via": "claim_id"
+  }
+ ],
+ "capabilities": [],
+ "genome_version": "1.0",
+ "language": "en",
+ "model_version": "test-unconfirmed",
+ "modules": {
+  "claims": {
+   "description": "test",
+   "entities": {
+    "Assessment": {
+     "description": "test",
+     "fields": {
+      "assessed_amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "claim_id": {
+       "foreign_key": "Claim.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "visits": {
+       "required": true,
+       "type": "integer"
+      }
+     }
+    },
+    "Claim": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "claim_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      },
+      "description": {
+       "required": false,
+       "type": "text"
+      },
+      "incident_on": {
+       "required": true,
+       "type": "date"
+      },
+      "policy_id": {
+       "foreign_key": "Policy.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "status": {
+       "enum_values": [
+        "submitted",
+        "assessed",
+        "approved",
+        "paid"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Payout": {
+     "description": "test",
+     "fields": {
+      "amount": {
+       "required": true,
+       "type": "decimal"
+      },
+      "claim_id": {
+       "foreign_key": "Claim.id",
+       "required": true,
+       "type": "uuid"
+      },
+      "paid_on": {
+       "required": true,
+       "type": "date"
+      },
+      "status": {
+       "enum_values": [
+        "recorded"
+       ],
+       "required": true,
+       "type": "enum"
+      }
+     }
+    },
+    "Policy": {
+     "description": "test",
+     "fields": {
+      "cover_limit": {
+       "required": true,
+       "type": "decimal"
+      },
+      "holder_name": {
+       "required": true,
+       "type": "string"
+      },
+      "policy_number": {
+       "identifier": true,
+       "required": true,
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "screens": [
+  {
+   "action": "register_claim",
+   "id": "screen.register_claim",
+   "name": "Register Claim",
+   "next": "",
+   "position": 0,
+   "process": "Handle Claim",
+   "reads": null,
+   "requires": null,
+   "roles": [
+    {
+     "id": "role.claims_handler",
+     "name": "Claims Handler",
+     "slug": "claims_handler"
+    }
+   ],
+   "step": "step.register_claim",
+   "writes": [
+    "Claim"
+   ]
+  },
+  {
+   "action": "check_policy",
+   "id": "screen.check_policy",
+   "name": "Check Policy",
+   "next": "",
+   "position": 1,
+   "process": "Handle Claim",
+   "reads": [
+    "Claim",
+    "Policy"
+   ],
+   "requires": [
+    {
+     "entity": "Claim",
+     "in": [
+      "submitted",
+      "assessed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.claims_handler",
+     "name": "Claims Handler",
+     "slug": "claims_handler"
+    }
+   ],
+   "step": "step.check_policy",
+   "writes": null
+  },
+  {
+   "action": "assess_claim",
+   "id": "screen.assess_claim",
+   "name": "Assess Claim",
+   "next": "",
+   "position": 2,
+   "process": "Handle Claim",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Claim",
+     "in": [
+      "submitted"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.assessor",
+     "name": "Assessor",
+     "slug": "assessor"
+    }
+   ],
+   "step": "step.assess_claim",
+   "writes": [
+    "Claim"
+   ]
+  },
+  {
+   "action": "approve_claim",
+   "id": "screen.approve_claim",
+   "name": "Approve Claim",
+   "next": "",
+   "position": 3,
+   "process": "Handle Claim",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Claim",
+     "in": [
+      "assessed"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.claims_manager",
+     "name": "Claims Manager",
+     "slug": "claims_manager"
+    }
+   ],
+   "step": "step.approve_claim",
+   "writes": [
+    "Claim"
+   ]
+  },
+  {
+   "action": "record_payout",
+   "id": "screen.record_payout",
+   "name": "Record Payout",
+   "next": "",
+   "position": 4,
+   "process": "Handle Claim",
+   "reads": [
+    "Claim"
+   ],
+   "requires": [
+    {
+     "entity": "Claim",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.finance_officer",
+     "name": "Finance Officer",
+     "slug": "finance_officer"
+    }
+   ],
+   "step": "step.record_payout",
+   "writes": [
+    "Payout"
+   ]
+  },
+  {
+   "action": "pay_claim",
+   "id": "screen.pay_claim",
+   "name": "Pay Claim",
+   "next": "",
+   "position": 5,
+   "process": "Handle Claim",
+   "reads": null,
+   "requires": [
+    {
+     "entity": "Claim",
+     "in": [
+      "approved"
+     ]
+    }
+   ],
+   "roles": [
+    {
+     "id": "role.finance_officer",
+     "name": "Finance Officer",
+     "slug": "finance_officer"
+    }
+   ],
+   "step": "step.pay_claim",
+   "writes": [
+    "Claim"
+   ]
+  }
+ ],
+ "settlement_rules": [
+  {
+   "by": "Payout",
+   "covers": "amount",
+   "entity": "Claim",
+   "sum": "amount",
+   "to": "paid",
+   "via": "claim_id"
+  }
+ ],
+ "solution_name": "Insurance claims (TEST MODEL, not confirmed)",
+ "solution_slug": "data-quality-test",
+ "state_machines": [
+  {
+   "entity": "Claim",
+   "states": [
+    "submitted",
+    "assessed",
+    "approved",
+    "paid"
+   ],
+   "status_field": "status",
+   "transitions": [
+    {
+     "from": "submitted",
+     "to": "assessed",
+     "trigger": "assess_claim"
+    },
+    {
+     "from": "assessed",
+     "to": "approved",
+     "trigger": "approve_claim"
+    },
+    {
+     "from": "approved",
+     "to": "paid",
+     "trigger": "pay_claim"
+    }
+   ]
+  },
+  {
+   "entity": "Payout",
+   "states": [
+    "recorded"
+   ],
+   "status_field": "status",
+   "transitions": []
+  }
+ ],
+ "state_preconditions": [
+  {
+   "entity": "Payout",
+   "fk": "claim_id",
+   "in": [
+    "approved"
+   ],
+   "sets_status": "recorded",
+   "target": "Claim"
+  }
+ ],
+ "step_actions": [],
+ "workflows": []
+}
