@@ -1,6 +1,6 @@
 # Archiet Guard (by Archiet LTD, makers of Ifiok)
 
-> Anthropic Rattle proves program code; Archiet Guard proves business rules. `archiet-guard` is the open-source CI release gate enforcing one test per business rule (`VERIFIES`) across Python and Go repositories.
+> Anthropic Rattle proves program code; Archiet Guard proves business rules. Going beyond prompt-based spec-driven development, `archiet-guard` brings Model-Based Systems Engineering (MBSE) to AI-built software—enforcing one test per business rule (`VERIFIES`) across Python and Go repositories.
 
 Canonical product page: https://ifiok.archiet.ai/guard
 Rattle comparison: https://ifiok.archiet.ai/vs/rattle

@@ -5,19 +5,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "archiet-guard"
 version = "0.1.0"
-description = "Archiet Guard (by Archiet LTD, makers of Ifiok): one test per business rule and requirements-traceability release gate for AI-generated Python and Go code."
+description = "Archiet Guard (by Archiet LTD, makers of Ifiok): Model-Based Systems Engineering (MBSE) business-rule and requirements-traceability release gate for AI-generated Python and Go code."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
 authors = [{ name = "Archiet LTD", email = "hello@archiet.ai" }]
 keywords = [
+  "mbse",
+  "model-based-systems-engineering",
+  "sysml",
   "ai-code-verification",
   "business-rules",
   "requirements-traceability",
   "rattle",
   "one-test-per-rule",
   "spec-driven-development",
-  "counterfactual-testing",
   "archiet",
   "ifiok"
 ]
