@@ -17,7 +17,7 @@ Your specifications, business rules, and source repositories never leave your en
 
 ## Reporting a Vulnerability
 
-If you discover a security issue in `archiet-guard`, please **do not** open a public GitHub issue with exploit details. Email **[security@archiet.ai](mailto:security@archiet.ai)** with:
+If you discover a security issue in `archiet-guard`, please **do not** open a public GitHub issue with exploit details. Email **[support@archiet.ai](mailto:support@archiet.ai)** with:
 * A description of the vulnerability and affected version
 * Minimal reproduction steps
 
