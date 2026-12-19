@@ -42,6 +42,30 @@ archiet-guard check --root .
 
 ---
 
+## Screenshots (Real Runs at 1440 px)
+
+| Run Overview | Gate & Requirement Matrix |
+| :---: | :---: |
+| ![Run Overview](screenshots/overview.png) | ![Gate Matrix](screenshots/gate.png) |
+| *Rule-by-rule check summary (`examples/business-base.json`)* | *Each rule located on its exact enforcement line and paired with its test* |
+
+| Verification Proof | Blocked Release (Gap Caught) |
+| :---: | :---: |
+| ![Verification Proof](screenshots/switchoff.png) | ![Blocked Release](screenshots/blocked.png) |
+| *Each rule verified independently against its own test* | *Release blocked automatically when a rule has an open gap* |
+
+| Rules as Controlled Sentences | CLI Output |
+| :---: | :---: |
+| ![Sentences](screenshots/sentences.png) | ![CLI Output](screenshots/cli.png) |
+| *EARS controlled-sentence view (`docs/ears-grammar.md`)* | *Command-line gate summary* |
+
+| Assurance Case | AI Browser Agent Side Panel & Refusal |
+| :---: | :---: |
+| ![Assurance Case](screenshots/case.png) | ![Side Panel](screenshots/panel.png) ![Page Refusal](screenshots/page.png) |
+| *Step-by-step assurance case linking goals to evidence and gaps* | *Every browser action checked before reaching the page; forbidden field refused* |
+
+---
+
 ## Architecture & Zero-Exfiltration CI Gate
 
 `archiet-guard` executes **100% locally** inside your own CI runner (`0` outbound network calls, `0` telemetry — see [SECURITY.md](SECURITY.md)):
@@ -61,6 +85,38 @@ archiet-guard check --root . --json
 ```
 
 Emits a deterministic JSON compliance record (`declared`, `covered`, `missing`, `unknown_in_tests`, `tests_by_req`, `status`) suitable for PR evidence packs and internal audit trails. See [CONTRIBUTING.md](CONTRIBUTING.md) and [examples/](examples/README.md).
+
+---
+
+## Multi-Layer Enforcement Targets (Hosted Platform)
+
+While the open-core `archiet-guard` CLI gates Python and Go pull requests in your own CI runner, the full **Ifiok / Archiet Guard** platform compiles declarative MBSE models across six enforcement layers—declaring explicitly what each layer can and cannot enforce:
+
+| Target Layer | Enforces | Cannot Enforce (Declared with Reason) |
+| :--- | :--- | :--- |
+| **Backend (Python / Go)** | All rules, state transitions, roles, totals, and audit logs | — |
+| **Database (SQL triggers)** | Record, link, and field-comparison rules | Actor identity, read-hiding rules |
+| **AI-Agent Gateway / OPA** | Role rules and call-payload rules before execution | Cross-record history, running totals, linked records |
+| **Import Pipeline** | Create-time rules and daily totals | Status transitions, workflow steps, reads |
+| **Smart Contract (Solidity)** | Lifecycles, roles, history, deadlines, watchdog views | Read hiding (public ledger visibility) |
+| **Browser Page Executor** | Classifies page elements against the model before any action | — |
+
+---
+
+## Controlled EARS Sentences (`docs/ears-grammar.md`)
+
+Every rule in `examples/` maps cleanly to plain-English EARS sentences ([full grammar](docs/ears-grammar.md) and [domain examples](docs/ears-examples/)):
+* `examples/business-with-precedence.json` ↔ `docs/ears-examples/order-to-cash.ears.txt`
+* `examples/claims-model.json` ↔ `docs/ears-examples/claims.ears.txt`
+* `examples/dq-model.json` ↔ `docs/ears-examples/dq.ears.txt`
+
+---
+
+## Known Limits & Trust Boundaries
+
+* **Traceability vs. Execution:** The open-core `archiet-guard check` CLI verifies 1-to-1 requirement-to-test mapping (`VERIFIES`) and CI gating; run your language test suite (`unittest` / `pytest` / `go test`) alongside it in CI to verify runtime test pass/fail.
+* **Unbounded Liveness & Timing:** Rules that something must *eventually* happen with no bound, timing races, and performance SLAs are not entry-point refusals; bounded versions (*"within N days, or raise an alarm"*) are supported.
+* **Browser Execution Boundary:** In browser-agent deployments, guarantees hold from the guard executor inward; a modified browser or bypassed extension falls outside the guard boundary.
 
 ---
 
