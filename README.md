@@ -1,6 +1,11 @@
 # Archiet Guard — Model-Based Systems Engineering (MBSE) Gate for AI Code
 
-**Anthropic Rattle proves program code; [Archiet Guard](https://ifiok.archiet.ai/guard) (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) proves business rules.** Going beyond prompt-based spec-driven development, `archiet-guard` brings **Model-Based Systems Engineering (MBSE)** to AI-built software—enforcing a strict 1-to-1 link (`VERIFIES`) between every business requirement and its verification tests across **Python** and **Go** repositories so pull requests cannot merge if a rule is untested or silently omitted.
+[![CI](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+![Archiet Guard Demo](demos/archiet-guard-demo.gif)
+
+**Anthropic Rattle proves program code; [Archiet Guard](https://ifiok.archiet.ai/guard) (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) proves business rules.** Going beyond prompt-based spec-driven development, `archiet-guard` brings **Model-Based Systems Engineering (MBSE)** to AI-built software—enforcing a strict 1-to-1 link (`VERIFIES`) between every business requirement and its verification tests across **Python**, **Go**, and **TypeScript/Jest** repositories so pull requests cannot merge if a rule is untested or silently omitted.
 
 ---
 
