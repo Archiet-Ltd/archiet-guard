@@ -14,6 +14,8 @@ Anthropic's Rattle proves that code meets its `requires`/`ensures` contracts. **
 
 ## Use it with Rattle
 
+![Five requirements, three Rattle contracts, two named as missing](demos/rattle-demo.gif)
+
 List your requirements in `specs/`, then name the ID in a `//` comment directly above the function, or inside its signature:
 
 ```rust
