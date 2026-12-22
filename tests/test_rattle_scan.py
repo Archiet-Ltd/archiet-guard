@@ -10,6 +10,9 @@ PAY1 = "-".join(["REQ", "PAY", "001"])
 PAY2 = "-".join(["REQ", "PAY", "002"])
 PAY9 = "-".join(["REQ", "PAY", "009"])
 
+# Requirements in specs/requirements.md that this file verifies.
+VERIFIES = ["AG-002", "AG-010", "AG-011", "AG-012", "AG-013", "AG-014", "AG-015", "AG-016", "AG-017"]
+
 
 def _repo(specs: list[str], rt: str | None, extra: dict[str, str] | None = None):
     tmp = tempfile.TemporaryDirectory()
