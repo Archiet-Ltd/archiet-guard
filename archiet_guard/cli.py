@@ -85,6 +85,93 @@ def load_requirements(root: Path, spec_paths: list[str] | None = None, cfg: dict
     return reqs
 
 
+MD_HEADING_RX = re.compile(r"^\s{0,3}#{1,6}\s+(.*)$")
+MD_ID_LINE_RX = re.compile(r"^\s*(?:[-*]\s+)?(.*)$")
+
+
+def _leading_id(text: str, req_rx: re.Pattern[str]) -> tuple[str, str] | None:
+    """Return (id, rest) when text starts with a requirement ID, else None."""
+    m = req_rx.match(text)
+    if not m or m.end() == 0:
+        return None
+    return m.group(0).strip(), text[m.end():]
+
+
+def find_duplicate_ids(root: Path, spec_paths: list[str] | None = None, cfg: dict | None = None) -> list[str]:
+    """Return sorted IDs that are declared more than once in the spec files.
+
+    A declaration is a Markdown/text heading that starts with the ID, a line that starts with
+    'ID:' (optionally after a '-' or '*' list marker), a CSV row, or an item in the JSON
+    acceptance_criteria / requirements / rules lists. An 'ID:' line directly under a heading of
+    the same ID is the same declaration. Prose mentions and table rows are not declarations.
+    """
+    cfg = cfg or load_config(root)
+    req_rx = _compile_rx(cfg)
+    counts: dict[str, int] = {}
+
+    def add(rid: str) -> None:
+        counts[rid] = counts.get(rid, 0) + 1
+
+    cfg_specs = cfg.get("specs") if isinstance(cfg.get("specs"), list) else None
+    candidates = [root / p for p in (spec_paths or cfg_specs or ["specs", "requirements.csv", "requirements.md"])]
+    seen_files: set[Path] = set()
+    for target in candidates:
+        if not target.exists():
+            continue
+        files = [target] if target.is_file() else [
+            p for p in target.rglob("*") if p.is_file() and p.suffix in {".md", ".csv", ".json", ".txt"}
+        ]
+        for fpath in files:
+            key = fpath.resolve()
+            if key in seen_files:
+                continue
+            seen_files.add(key)
+            if fpath.suffix == ".csv":
+                with fpath.open(encoding="utf-8", errors="replace", newline="") as f:
+                    for row in csv.DictReader(f):
+                        for k in ("id", "req_id", "requirement_id", "ID"):
+                            val = (row.get(k) or "").strip()
+                            if val and req_rx.fullmatch(val):
+                                add(val)
+                                break
+                        else:
+                            for val in row.values():
+                                if val and req_rx.fullmatch(val.strip()):
+                                    add(val.strip())
+                                    break
+            elif fpath.suffix == ".json":
+                try:
+                    data = json.loads(fpath.read_text(encoding="utf-8", errors="replace"))
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(data, dict):
+                    for k in ("acceptance_criteria", "requirements", "rules"):
+                        items = data.get(k)
+                        if isinstance(items, list):
+                            for item in items:
+                                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                                    add(item["id"].strip())
+            else:
+                heading_id = None
+                for line in fpath.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if not line.strip():
+                        continue
+                    hm = MD_HEADING_RX.match(line)
+                    if hm:
+                        lead = _leading_id(hm.group(1), req_rx)
+                        heading_id = None
+                        if lead and (not lead[1] or lead[1][0].isspace() or lead[1][0] == ":"):
+                            add(lead[0])
+                            heading_id = lead[0]
+                        continue
+                    lead = _leading_id(MD_ID_LINE_RX.match(line).group(1), req_rx)
+                    if lead and lead[1].startswith(":"):
+                        if lead[0] != heading_id:
+                            add(lead[0])
+                    heading_id = None
+    return sorted(rid for rid, n in counts.items() if n > 1)
+
+
 RT_CONTRACT_RX = re.compile(r"\b(?:requires|ensures)\b")
 RT_FN_RX = re.compile(r"\bfn\b")
 
@@ -253,13 +340,15 @@ def evaluate_gate(root: Path, spec_paths: list[str] | None = None, waivers_path:
     unknown = sorted(set(tested) - declared) if declared else []
     covered = sorted(declared & set(tested))
     waived_active = sorted(declared & waived)
-    ok = bool(declared) and not missing and not unknown
+    duplicates = find_duplicate_ids(root, spec_paths, cfg)
+    ok = bool(declared) and not missing and not unknown and not duplicates
     report = {
         "declared": len(declared),
         "covered": len(covered),
         "waived": waived_active,
         "missing": missing,
         "unknown_in_tests": unknown,
+        "duplicate_ids": duplicates,
         "tests_by_req": {k: sorted(v) for k, v in sorted(tested.items())},
         "status": "PASS" if ok else "FAIL",
     }
@@ -318,7 +407,7 @@ def format_markdown_matrix(report: dict) -> str:
     lines = [
         "# Archiet Guard — Requirements Traceability Matrix",
         "",
-        f"- **Status:** `{report['status']}` (`{report['covered']}/{report['declared']}` covered, `{len(report['waived'])}` waived, `{len(report['missing'])}` missing)",
+        f"- **Status:** `{report['status']}` (`{report['covered']}/{report['declared']}` covered, `{len(report['waived'])}` waived, `{len(report['missing'])}` missing, `{len(report.get('duplicate_ids', []))}` duplicate)",
         "",
         "| Requirement ID | Status | Linked Verification Tests |",
         "| :--- | :--- | :--- |",
@@ -334,6 +423,8 @@ def format_markdown_matrix(report: dict) -> str:
         else:
             st, files = "COVERED", ", ".join(report["tests_by_req"].get(rid, []))
         lines.append(f"| `{rid}` | **{st}** | {files} |")
+    if report.get("duplicate_ids"):
+        lines += ["", "**DUPLICATE REQ IDS:** " + ", ".join(f"`{r}`" for r in report["duplicate_ids"])]
     return "\n".join(lines) + "\n"
 
 
@@ -352,6 +443,12 @@ def format_sarif(report: dict) -> dict:
             "ruleId": "AG-002",
             "level": "error",
             "message": {"text": f"Test(s) ({files}) cite unknown requirement ID {rid}."},
+        })
+    for rid in report.get("duplicate_ids", []):
+        results.append({
+            "ruleId": "AG-018",
+            "level": "error",
+            "message": {"text": f"Requirement ID {rid} is declared more than once."},
         })
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
@@ -444,6 +541,8 @@ def main(argv: list[str] | None = None) -> int:
             print("MISSING TESTS FOR:", ", ".join(report["missing"]))
         if report["unknown_in_tests"]:
             print("UNKNOWN REQ IDS IN TESTS:", ", ".join(report["unknown_in_tests"]))
+        if report["duplicate_ids"]:
+            print("DUPLICATE REQ IDS:", ", ".join(report["duplicate_ids"]))
     return rc
 
 

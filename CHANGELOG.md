@@ -2,6 +2,11 @@
 
 All notable changes to the open-core `archiet-guard` repository are documented in this file.
 
+## [0.1.2]
+
+### Added
+- A requirement ID declared more than once now fails the gate (`duplicate_ids` in the report, `DUPLICATE REQ IDS:` in text output, and in markdown and SARIF output).
+
 ## [0.1.1]
 
 ### Added
