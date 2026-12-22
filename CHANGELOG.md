@@ -2,6 +2,14 @@
 
 All notable changes to the open-core `archiet-guard` repository are documented in this file.
 
+## [0.1.1]
+
+### Added
+- Reads Rattle `.rt` files and links requirement IDs to functions with `requires`/`ensures`.
+
+### Changed
+- Package description and project URLs (Homepage, Documentation) now point to the GitHub repository.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

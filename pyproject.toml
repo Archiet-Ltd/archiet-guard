@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archiet-guard"
-version = "0.1.0"
-description = "Archiet Guard (by Archiet LTD, makers of Ifiok): Model-Based Systems Engineering (MBSE) business-rule and requirements-traceability release gate for AI-generated Python and Go code."
+version = "0.1.1"
+description = "Rattle requirements traceability and CI gate: find requirements with no test or contract (Python, Go, TypeScript, Rattle)."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
@@ -33,8 +33,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://ifiok.archiet.ai/guard"
-Documentation = "https://ifiok.archiet.ai/vs/rattle"
+Homepage = "https://github.com/Archiet-Ltd/archiet-guard"
+Documentation = "https://github.com/Archiet-Ltd/archiet-guard"
 Repository = "https://github.com/Archiet-Ltd/archiet-guard"
 
 [project.scripts]
