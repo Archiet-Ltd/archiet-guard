@@ -18,7 +18,7 @@ List your requirements in `specs/`, then name the ID in a `//` comment directly 
 
 ```rust
 // REQ-PAY-001
-fn pay(amount: u64) -> u64:
+fn pay(amount: u64) -> u64
     requires { amount > 0 }
 {
     amount

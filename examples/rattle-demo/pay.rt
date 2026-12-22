@@ -1,0 +1,23 @@
+// REQ-PAY-001
+fn accept_amount(amount: u64) -> u64
+requires { amount > 0 }
+ensures { result == amount }
+{
+    amount
+}
+
+// REQ-PAY-002
+fn charge(amount: u64, order_total: u64) -> u64
+requires { amount <= order_total }
+ensures { result <= order_total }
+{
+    amount
+}
+
+// REQ-PAY-003
+fn refund(requested: u64, paid: u64) -> u64
+requires { requested > 0 }
+ensures { result <= paid }
+{
+    if requested > paid { paid } else { requested }
+}
