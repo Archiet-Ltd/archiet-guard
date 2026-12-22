@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "archiet-guard"
-version = "0.1.1"
+version = "0.1.2"
 description = "Rattle requirements traceability and CI gate: find requirements with no test or contract (Python, Go, TypeScript, Rattle)."
 readme = "README.md"
 license = { text = "Apache-2.0" }
