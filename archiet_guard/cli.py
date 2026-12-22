@@ -85,8 +85,106 @@ def load_requirements(root: Path, spec_paths: list[str] | None = None, cfg: dict
     return reqs
 
 
+RT_CONTRACT_RX = re.compile(r"\b(?:requires|ensures)\b")
+RT_FN_RX = re.compile(r"\bfn\b")
+
+
+def _split_rt_line(line: str) -> tuple[str, str]:
+    """Split a Rattle line into (code, comment). Text in string literals is never a comment."""
+    in_str = False
+    i = 0
+    code: list[str] = []
+    while i < len(line):
+        ch = line[i]
+        if in_str:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif line.startswith("//", i):
+            return "".join(code), line[i + 2:]
+        else:
+            code.append(ch)
+        i += 1
+    return "".join(code), ""
+
+
+def scan_rattle(text: str, req_rx: re.Pattern[str]) -> set[str]:
+    """Return requirement IDs tied to a fn that has a requires/ensures contract.
+
+    An ID counts only when it is in a // comment directly above the fn (blank lines and #[..]
+    attributes allowed between), or in a comment inside the fn's signature before its body opens,
+    and that same signature has requires or ensures. Comments in bodies and strings never count.
+    """
+    lines = [_split_rt_line(ln) for ln in text.splitlines()]
+    found: set[str] = set()
+    for n, (code, _c) in enumerate(lines):
+        m = RT_FN_RX.search(code)
+        if not m:
+            continue
+        sig_code: list[str] = []
+        sig_comments: list[str] = []
+        depth = 0
+        clause_next = False
+        done = False
+        for k in range(n, len(lines)):
+            seg, comment = lines[k]
+            if k == n:
+                seg = seg[m.start():]
+            opened = False
+            i = 0
+            while i < len(seg):
+                ch = seg[i]
+                if ch.isalpha() or ch == "_":
+                    j = i
+                    while j < len(seg) and (seg[j].isalnum() or seg[j] == "_"):
+                        j += 1
+                    if seg[i:j] in ("requires", "ensures"):
+                        clause_next = True
+                    i = j
+                    continue
+                if ch == "{":
+                    if depth == 0 and not clause_next:
+                        opened = True
+                        break
+                    depth += 1
+                    clause_next = False
+                elif ch == "}":
+                    depth = max(0, depth - 1)
+                elif ch == ";" and depth == 0:
+                    opened = True
+                    break
+                i += 1
+            sig_code.append(seg[:i])
+            if opened:
+                done = True
+            elif comment:
+                sig_comments.append(comment)
+            if done:
+                break
+        if not RT_CONTRACT_RX.search(" ".join(sig_code)):
+            continue
+        for comment in sig_comments:
+            found.update(req_rx.findall(comment))
+        k = n - 1
+        while k >= 0:
+            kcode, kcomment = lines[k]
+            stripped = kcode.strip()
+            if stripped == "" and kcomment:
+                found.update(req_rx.findall(kcomment))
+            elif stripped == "" or stripped.startswith("#["):
+                pass
+            else:
+                break
+            k -= 1
+    return found
+
+
 def scan_tests(root: Path, cfg: dict | None = None) -> dict[str, set[str]]:
-    """Scan Python, Go, and TypeScript/JavaScript test files for VERIFIES declarations and Req tags."""
+    """Scan Python, Go, TypeScript/JavaScript test files and Rattle (.rt) files for VERIFIES declarations and Req tags."""
     cfg = cfg or load_config(root)
     req_rx = _compile_rx(cfg)
     ignore = IGNORE_DIRS | set(cfg.get("ignore_dirs", []))
@@ -97,11 +195,16 @@ def scan_tests(root: Path, cfg: dict | None = None) -> dict[str, set[str]]:
             is_py_test = name.startswith("test_") and name.endswith(".py")
             is_go_test = name.endswith("_test.go")
             is_ts_test = any(name.endswith(s) for s in (".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx", ".test.js", ".spec.js"))
-            if not (is_py_test or is_go_test or is_ts_test):
+            is_rt = name.endswith(".rt")
+            if not (is_py_test or is_go_test or is_ts_test or is_rt):
                 continue
             fpath = Path(dirpath) / name
             rel = fpath.relative_to(root).as_posix()
             text = fpath.read_text(encoding="utf-8", errors="replace")
+            if is_rt:
+                for rid in scan_rattle(text, req_rx):
+                    mapping.setdefault(rid, set()).add(rel)
+                continue
             found: set[str] = set()
             for block in VERIFIES_RX.findall(text):
                 found.update(s.strip() for s in STRING_RX.findall(block) if req_rx.fullmatch(s.strip()))

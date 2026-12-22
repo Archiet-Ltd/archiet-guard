@@ -1,6 +1,6 @@
 # Archiet Guard
 
-**Every rule in your model becomes a guard, a test and a gate. Switch a guard off and its test fails.**
+**Which of your requirements has no test or contract? Find out in CI.**
 
 [![PyPI](https://img.shields.io/pypi/v/archiet-guard.svg)](https://pypi.org/project/archiet-guard/)
 [![CI](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Archiet-Ltd/archiet-guard/actions/workflows/ci.yml)
@@ -10,9 +10,32 @@
 
 ![Archiet Guard Demo](demos/archiet-guard-demo.gif)
 
-Anthropic's Rattle proves program code (`requires`/`ensures` contracts). **Archiet Guard** (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) proves **business rules** — bringing Model-Based Systems Engineering (MBSE) to AI-built software so no rule is missed or silently weakened.
+Anthropic's Rattle proves that code meets its `requires`/`ensures` contracts. **Archiet Guard** (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) asks the question before that: **which of your requirements did nobody write a contract or test for?**
 
-In the full platform, each rule in your model becomes:
+## Use it with Rattle
+
+List your requirements in `specs/`, then name the ID in a `//` comment directly above the function, or inside its signature:
+
+```rust
+// REQ-PAY-001
+fn pay(amount: u64) -> u64:
+    requires { amount > 0 }
+{
+    amount
+}
+```
+
+`archiet-guard check --root .` exits `1` for every listed requirement with no linked contract or test, and for every ID in a contract that you never listed. Rattle support is in this repository and not yet on PyPI:
+
+```bash
+pip install git+https://github.com/Archiet-Ltd/archiet-guard
+```
+
+It matches IDs only. It does not run the Rattle checker, and a linked contract is not evidence that the contract says what the requirement says.
+
+## The wider method
+
+In our full generator, separate from this CLI, each rule in a model becomes:
 - **a guard** placed at the entry point where it can be decided, in every layer that can see what it needs;
 - **one generated test** whose input just breaks the rule, next to one that just passes, found by a solver;
 - **an entry in a gate** that blocks a release unless every rule has a located guard, exactly one passing test, and the code was generated from the current model.
@@ -48,7 +71,7 @@ Requirements: Python 3.9+ (zero external runtime dependencies, zero outbound tel
 
 ## Screenshots
 
-Every image is a capture of a real run at 1440 px; nothing is mocked.
+These are captures of runs of the full generator, not of the `archiet-guard` CLI in this repository.
 
 | Run overview | Gate |
 | :---: | :---: |
@@ -77,7 +100,7 @@ Every image is a capture of a real run at 1440 px; nothing is mocked.
 1. **Model.** Records and fields, lifecycles, steps and the role that performs each, and rules. Every rule has one general form, `{id, at, when}`: at an entry point, refuse when a condition holds (`docs/rule-form.md`).
 2. **Sentences.** Each rule shape has one sentence pattern (`docs/ears-grammar.md` and `docs/ears-examples/`).
 3. **Traceability & CI gate (`archiet-guard`).** Every declared requirement ID must map 1-to-1 (`VERIFIES = [...]`, `@pytest.mark.traceability`, or `// REQ-...`) to a verification test in Python, Go, or TypeScript/Jest. `archiet-guard check` exits `1` on any missing test or unknown ID, and `--format sarif` / `matrix` emit audit artifacts locally.
-4. **Multi-target generation & switch-off ([Ifiok](https://ifiok.archiet.ai/guard)).** In the hosted platform, the solver proves rules before generation, places guards across every layer that can observe the rule, generates boundary tests, and switches each guard off in turn to prove its own test fails.
+4. **Multi-target generation & switch-off ([Ifiok](https://ifiok.archiet.ai)).** In the full generator, which is not part of this CLI, the solver proves rules before generation, places guards across every layer that can observe the rule, generates boundary tests, and switches each guard off in turn to prove its own test fails.
 
 ---
 
