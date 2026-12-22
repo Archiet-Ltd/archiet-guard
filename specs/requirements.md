@@ -135,3 +135,11 @@ When some requirements are covered by Python `VERIFIES` lists and others by Ratt
 the same repository, the gate shall count both kinds of coverage and report status PASS.
 
 Verified by: `tests/test_rattle_scan.py::test_py_test_still_covers_alongside_rt`
+
+## AG-018: A requirement ID declared more than once fails the gate
+
+If a requirement ID is declared more than once across the spec files, as a heading, an `ID:` line,
+a CSV row or a JSON list item, then the gate shall exit with code 1, report status FAIL, and list
+that ID under `duplicate_ids`, even when the ID is covered or waived.
+
+Verified by: `tests/test_duplicate_ids.py::TestDuplicateIds`
