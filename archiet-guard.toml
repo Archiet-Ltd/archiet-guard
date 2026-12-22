@@ -1,0 +1,6 @@
+# Archiet Guard configuration for this repository's own gate.
+# Requirements are declared in specs/requirements.md (default spec location).
+
+# examples/ holds separate demo projects with their own requirements and tests.
+# build/, dist/ and the egg-info folder are packaging output.
+ignore_dirs = ["examples", "build", "dist", "archiet_guard.egg-info"]

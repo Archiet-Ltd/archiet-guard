@@ -29,10 +29,10 @@ fn pay(amount: u64) -> u64
 }
 ```
 
-`archiet-guard check --root .` exits `1` for every listed requirement with no linked contract or test, and for every ID in a contract that you never listed. Rattle support is in this repository and not yet on PyPI:
+`archiet-guard check --root .` exits `1` for every listed requirement with no linked contract or test, and for every ID in a contract that you never listed.
 
 ```bash
-pip install git+https://github.com/Archiet-Ltd/archiet-guard
+pip install --upgrade archiet-guard
 ```
 
 This is early support, tried only on small examples so far. It matches IDs only. It does not run the Rattle checker, and a linked contract is not evidence that the contract says what the requirement says.
