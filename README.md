@@ -12,7 +12,9 @@
 
 Anthropic's Rattle proves that code meets its `requires`/`ensures` contracts. **Archiet Guard** (by Archiet LTD, makers of [Ifiok](https://ifiok.archiet.ai)) asks the question before that: **which of your requirements did nobody write a contract or test for?**
 
-## Use it with Rattle
+## Rattle requirements traceability
+
+Archiet Guard is an independent open-source project, not affiliated with or endorsed by Anthropic.
 
 ![Five requirements, three Rattle contracts, two named as missing](demos/rattle-demo.gif)
 
