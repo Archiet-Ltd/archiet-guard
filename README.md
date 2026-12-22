@@ -31,7 +31,7 @@ fn pay(amount: u64) -> u64
 pip install git+https://github.com/Archiet-Ltd/archiet-guard
 ```
 
-It matches IDs only. It does not run the Rattle checker, and a linked contract is not evidence that the contract says what the requirement says.
+This is early support, tried only on small examples so far. It matches IDs only. It does not run the Rattle checker, and a linked contract is not evidence that the contract says what the requirement says.
 
 ## The wider method
 
