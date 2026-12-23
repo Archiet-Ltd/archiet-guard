@@ -71,6 +71,14 @@ archiet-guard validate examples/business-with-precedence.json
 
 Requirements: Python 3.9+ (zero external runtime dependencies, zero outbound telemetry). See `.github/workflows/archiet-guard.yml` and `.pre-commit-config.yaml` for CI and pre-commit setup.
 
+### Check requirement sentences
+
+```bash
+archiet-guard ears requirements.txt
+```
+
+Each line is `ID: sentence`; blank lines and `#` lines are skipped. A line fails if it has no ID, does not follow an EARS pattern with `shall`, or uses a vague word (such as `fast` or `secure`) without a number. Failing IDs are printed with the reason, and the exit code is `1` if any line fails.
+
 ---
 
 ## Screenshots
