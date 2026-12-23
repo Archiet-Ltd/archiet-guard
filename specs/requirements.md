@@ -143,3 +143,11 @@ a CSV row or a JSON list item, then the gate shall exit with code 1, report stat
 that ID under `duplicate_ids`, even when the ID is covered or waived.
 
 Verified by: `tests/test_duplicate_ids.py::TestDuplicateIds`
+
+## AG-019: The ears command checks requirement sentences
+
+When `archiet-guard ears` reads a file of `ID: sentence` lines, the tool shall exit with code 1 and
+print the ID and reason of each line that lacks an ID, does not follow an EARS pattern containing
+`shall`, or has a vague word and no number, and shall otherwise exit with code 0.
+
+Verified by: `tests/test_ears.py::TestEars`

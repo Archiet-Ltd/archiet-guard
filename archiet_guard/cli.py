@@ -490,6 +490,39 @@ def cmd_init(root: Path) -> int:
     return 0
 
 
+EARS_LINE_RX = re.compile(r"^\s*([A-Za-z0-9][\w.\-]*)\s*:\s*(.*?)\s*$")
+EARS_PATTERNS = (
+    re.compile(r"^the\s+.+?\s+shall\b", re.I),
+    re.compile(r"^when\s+.+,\s*the\s+.+?\s+shall\b", re.I),
+    re.compile(r"^while\s+.+,\s*the\s+.+?\s+shall\b", re.I),
+    re.compile(r"^if\s+.+,\s*then\s+the\s+.+?\s+shall\b", re.I),
+    re.compile(r"^where\s+.+,\s*the\s+.+?\s+shall\b", re.I),
+)
+VAGUE_WORDS = ("quickly", "fast", "slow", "easy", "user-friendly", "efficient", "appropriate", "robust", "seamless", "secure")
+VAGUE_RX = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in VAGUE_WORDS) + r")(?![\w-])", re.I)
+
+
+def check_ears_file(path: Path) -> list[tuple[str, str]]:
+    """Return (id, reason) for each failing requirement line in an 'ID: sentence' file."""
+    failures: list[tuple[str, str]] = []
+    for n, raw in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = EARS_LINE_RX.match(line)
+        if not m or not m.group(2):
+            failures.append((f"line {n}", "missing 'ID: sentence'"))
+            continue
+        rid, sentence = m.group(1), m.group(2)
+        if not any(p.match(sentence) for p in EARS_PATTERNS):
+            failures.append((rid, "does not follow an EARS pattern with 'shall'"))
+            continue
+        vague = VAGUE_RX.search(sentence)
+        if vague and not re.search(r"\d", sentence):
+            failures.append((rid, f"vague word '{vague.group(1).lower()}' without a number"))
+    return failures
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="archiet-guard",
@@ -506,12 +539,19 @@ def main(argv: list[str] | None = None) -> int:
     p_val = sub.add_parser("validate", help="Validate an Archiet Guard JSON model for schema & refusal_precedence.")
     p_val.add_argument("model", help="Path to model JSON file")
     p_val.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_ears = sub.add_parser("ears", help="Check 'ID: sentence' requirement lines against EARS patterns.")
+    p_ears.add_argument("file", help="Text file with one 'ID: sentence' requirement per line")
     p_init = sub.add_parser("init", help="Create sample specs/business_rules.md and tests/test_req_auth_001.py.")
     p_init.add_argument("--root", default=".", help="Repository root (default: .)")
 
     args = parser.parse_args(argv)
     if args.cmd == "init":
         return cmd_init(Path(args.root).resolve())
+    if args.cmd == "ears":
+        failures = check_ears_file(Path(args.file))
+        for rid, reason in failures:
+            print(f"FAIL {rid}: {reason}")
+        return 1 if failures else 0
     if args.cmd == "validate":
         rc, res = validate_model(Path(args.model).resolve())
         if args.json:
